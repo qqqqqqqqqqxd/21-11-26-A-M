@@ -1,27 +1,147 @@
-/* =====================================================================
-   1. INTERRUPTORES DE PRUEBA
-      - MODO_PRUEBA_TODO_ABIERTO: `true` solo si quieres probar los raspa
-        y sobres antes de tiempo.
-      - PREVIEW_RULETA: `true` para ver/quitar la preview de la ruleta hoy.
-      IMPORTANTE: pon AMBOS en `false` antes de subir a GitHub para Ana.
-===================================================================== */
-const MODO_PRUEBA_TODO_ABIERTO = false;
-const PREVIEW_RULETA = false;
+// Ponlo en `true` si quieres probar hoy mismo el 30 nov y el 1 dic;
+// vuelve a dejarlo en `false` antes de subirlo a GitHub.
+const MODO_PRUEBA = false;
 
 const ANIO = 2026;
 const TOTAL_DIAS = 31;
 
 /* =====================================================================
-   2. CONFIGURACIÓN DE LA RULETA SORPRESA
-      Spawnea hoy 26 de noviembre a las 4:40 PM (Nicaragua) y dura 1 hora
-      (hasta las 5:40 PM).
-      `peso` = probabilidad aproximada en % por giro:
-      - Dorados: 3.5% cada uno (difíciles pero posibles en 10 intentos)
-      - Normales: 15.5% cada uno
+   1. PLAYLIST INICIAL + CANCIONES DESBLOQUEABLES (DYNAMIC ISLAND)
 ===================================================================== */
-const RULETA_INICIO = new Date("2026-11-26T16:40:00-06:00");
-const RULETA_FIN    = new Date("2026-11-26T17:40:00-06:00");
-const RULETA_MAX_INTENTOS = 10;
+const PLAYLIST_BASE = [
+  {
+    id: "neo_roneo",
+    titulo: "neo roneo",
+    artista: "rusowsky & LATIN MAFIA",
+    archivo: "neo roneo ft. LATIN MAFIA.mp3"
+  }
+];
+
+const MUSICA_DESBLOQUEABLE = {
+  musica_30nov: {
+    id: "musica_30nov",
+    titulo: "Música especial · 30 nov",
+    artista: "Canción del día",
+    archivo: "musica/especial-30nov.mp3"
+  },
+  musica_1dic: {
+    id: "musica_1dic",
+    titulo: "Música especial · 1 dic",
+    artista: "Primer diciembre juntos",
+    archivo: "musica/especial-1dic.mp3"
+  }
+};
+
+/* =====================================================================
+   2. REWARDS · TICKETS, CARTAS VIRTUALES (CANVA), CARTAS A MANO Y MÚSICA
+===================================================================== */
+const REWARDS_LISTA = [
+  {
+    id: "vale_24nov",
+    tipo: "ticket",
+    kicker: "VALE OFICIAL · PARA ANA",
+    titulo: "Sí a todo lo que digas",
+    fecha: "24 de noviembre",
+    numero: "NO. 01",
+    talon: "VÁLIDO",
+    nota: "Válido para cumplir cualquier cosa que me pidas, sin peros ni excusas.",
+    pie: "Canjeable cuando tú quieras · Sin vencimiento",
+    desbloqueo: "2026-11-24T18:00:00-06:00"
+  },
+
+  {
+    id: "canva_25nov",
+    tipo: "canva",
+    titulo: "Carta Virtual #1",
+    fecha: "25 de noviembre",
+    etiqueta: "CARTA VIRTUAL",
+    nota: "Una primera carta, escrita especialmente para ti.",
+    link: "https://canva.link/p2ngwgs9nzjr9nt", // <-- Pega aquí tu link de Canva #2
+    desbloqueo: "2026-11-29T00:00:00-06:00"
+  },
+
+  {
+    id: "canva_26nov",
+    tipo: "canva",
+    titulo: "Carta Virtual #2",
+    fecha: "26 de noviembre",
+    etiqueta: "CARTA VIRTUAL",
+    nota: "Otra carta virtual guardada especialmente para ti.",
+    link: "https://canva.link/m4t29t5sr3gjeng", // <-- Pega aquí tu link de Canva #1
+    desbloqueo: "2026-11-26T18:00:00-06:00"
+  },
+
+  {
+    id: "vale_27nov",
+    tipo: "ticket",
+    kicker: "VALE DULCE · PARA ANA",
+    titulo: "El chocolate que tú quieras, cuando quieras",
+    fecha: "27 de noviembre",
+    numero: "NO. 02",
+    talon: "VÁLIDO",
+    nota: "Válido en el momento en que tú digas.",
+    pie: "Canjeable cuando tú quieras · Sin vencimiento",
+    desbloqueo: "2026-11-27T18:00:00-06:00"
+  },
+  {
+    id: "vale_28nov",
+    tipo: "ticket",
+    kicker: "VALE ESPECIAL · PARA ANA",
+    titulo: "El antojo que tú quieras",
+    fecha: "28 de noviembre",
+    numero: "NO. 03",
+    talon: "VÁLIDO",
+    nota: "Válido por cualquier antojo que se te ocurra.",
+    pie: "Canjeable cuando tú quieras · Sin vencimiento",
+    desbloqueo: "2026-11-28T18:00:00-06:00"
+  },
+  {
+    id: "carta_mano_29nov",
+    tipo: "carta_mano",
+    titulo: "Carta hecha a mano",
+    fecha: "29 de noviembre",
+    etiqueta: "CARTA FÍSICA",
+    nota: "Escrita especialmente para ti.",
+    avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
+    desbloqueo: "2026-11-29T00:00:00-06:00"
+  },
+  
+  {
+    id: "musica_30nov",
+    tipo: "musica",
+    trackId: "musica_30nov",
+    titulo: "Música especial del día de hoy",
+    fecha: "30 de noviembre",
+    etiqueta: "MÚSICA DEL DÍA",
+    nota: "Reclámala para guardarla.",
+    desbloqueo: "2026-11-30T18:00:00-06:00"
+  },
+  {
+    id: "carta_mano_1dic",
+    tipo: "carta_mano",
+    titulo: "Carta hecha a mano · 1 de diciembre",
+    fecha: "1 de diciembre",
+    etiqueta: "ADVIENTO · DÍA 01",
+    nota: "Parte del premio de nuestro primer diciembre juntos.",
+    avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
+    desbloqueo: "2026-12-01T00:00:00-06:00"
+  },
+  {
+    id: "musica_1dic",
+    tipo: "musica",
+    trackId: "musica_1dic",
+    titulo: "Nueva música del día · 1 de dic",
+    fecha: "1 de diciembre",
+    etiqueta: "MÚSICA DEL DÍA",
+    nota: "La canción especial de nuestro primer día de diciembre.",
+    desbloqueo: "2026-12-01T00:00:00-06:00"
+  }
+];
+
+/* =====================================================================
+   3. RULETA PERMANENTE (10 INTENTOS · 1 ÚNICO PREMIO)
+===================================================================== */
+const RULETA_MAX = 10;
 
 const RULETA_PREMIOS = [
   { corto: "21 de dic ✦",     completo: "Saber qué pasará el 21 de diciembre", dorado: true,  peso: 3.5  },
@@ -31,17 +151,15 @@ const RULETA_PREMIOS = [
   { corto: "1ro de dic ✦",    completo: "Revelación del 1ro de diciembre",     dorado: true,  peso: 3.5  },
   { corto: "Regalo sorpresa", completo: "Regalo sorpresa",                     dorado: false, peso: 15.5 },
   { corto: "Cita sorpresa",   completo: "Una cita sorpresa planeada por mí",   dorado: false, peso: 15.5 },
-  { corto: "Ida al cine",     completo: "Una ida al cine juntos",              dorado: false, peso: 15.5 }
+  { corto: "Ida al cine",     completo: "Una ida al cine (No sabia que mas agregar)",              dorado: false, peso: 15.5 }
 ];
 
 /* =====================================================================
-   3. RASPA Y GANA DEL LIBRO (24 DE NOVIEMBRE AL 21 DE DICIEMBRE)
-      Se desbloquean automáticamente a las 6:00 PM hora Nicaragua (-06:00)
+   4. RASPA Y GANA DEL LIBRO (24 NOV AL 21 DIC)
 ===================================================================== */
-const RASPA_Y_GANA = [
-  {
-    fecha: "2026-11-24",
-    etiqueta: "24 de noviembre",
+const RASPA_EXTRA = {
+  "2026-11-24": {
+    idTicket: "vale_24nov",
     formato: "ticket",
     kicker: "VALE OFICIAL · PARA ANA",
     titulo: "Sí a todo lo que digas",
@@ -50,329 +168,612 @@ const RASPA_Y_GANA = [
     talon: "VÁLIDO",
     numero: "NO. 01"
   },
-  {
-    fecha: "2026-11-25",
-    etiqueta: "25 de noviembre",
+  "2026-11-25": {
     formato: "cajas",
-    titulo: "Elige uno de los tres cuadros",
-    opciones: [
-      "Carta virtual",
-      "Elegir lo que quieras",
-      "Tu antojo favorito"
-    ]
+    titulo: "Elige una de las tres tarjetas",
+    opciones: ["Carta virtual", "Elegir lo que quieras", "Tu antojo favorito"]
   },
-  {
-    fecha: "2026-11-26",
-    etiqueta: "26 de noviembre",
+  "2026-11-26": {
     formato: "carta_virtual",
     titulo: "Carta Virtual",
     mensaje: "Una carta escrita especialmente para ti."
   },
-  { fecha: "2026-11-27", etiqueta: "27 de noviembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-11-28", etiqueta: "28 de noviembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-11-29", etiqueta: "29 de noviembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-11-30", etiqueta: "30 de noviembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-01", etiqueta: "1 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-02", etiqueta: "2 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-03", etiqueta: "3 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-04", etiqueta: "4 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-05", etiqueta: "5 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-06", etiqueta: "6 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-07", etiqueta: "7 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-08", etiqueta: "8 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-09", etiqueta: "9 de diciembre",  titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-10", etiqueta: "10 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-11", etiqueta: "11 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-12", etiqueta: "12 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-13", etiqueta: "13 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-14", etiqueta: "14 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-15", etiqueta: "15 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-16", etiqueta: "16 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-17", etiqueta: "17 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-18", etiqueta: "18 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-19", etiqueta: "19 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-20", etiqueta: "20 de diciembre", titulo: "", tipo: "SORPRESA", mensaje: ``, extraTexto: "", extraLink: "" },
-  { fecha: "2026-12-21", etiqueta: "21 de diciembre", titulo: "", tipo: "ESPECIAL", mensaje: ``, extraTexto: "", extraLink: "" }
-];
-
-/* =====================================================================
-   4. CARTAS DEL CALENDARIO DE DICIEMBRE (1 AL 31)
-===================================================================== */
-const CARTAS = {
-  1:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  2:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  3:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  4:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  5:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  6:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  7:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  8:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  9:  { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  10: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  11: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  12: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  13: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  14: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  15: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  16: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  17: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  18: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  19: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  20: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  21: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  22: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  23: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  24: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  25: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  26: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  27: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  28: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  29: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  30: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" },
-  31: { titulo: "", tipo: "CARTA", mensaje: ``, extraTexto: "", extraLink: "" }
+  "2026-11-27": {
+    idTicket: "vale_27nov",
+    formato: "ticket",
+    kicker: "VALE DULCE · PARA ANA",
+    titulo: "El chocolate que tú quieras, cuando quieras",
+    mensaje: "Válido por el chocolate que más se te antoje, en el momento en que tú digas.",
+    pie: "Disponible aquí y en Rewards · Sin vencimiento",
+    talon: "VÁLIDO",
+    numero: "NO. 02"
+  },
+  "2026-11-28": {
+    idTicket: "vale_28nov",
+    formato: "ticket",
+    kicker: "VALE ESPECIAL · PARA ANA",
+    titulo: "El antojo que tú quieras",
+    mensaje: "Válido por cualquier antojo que se te ocurra, sin excusas.",
+    pie: "Disponible aquí y en Rewards · Sin vencimiento",
+    talon: "VÁLIDO",
+    numero: "NO. 03"
+  },
+  "2026-11-29": {
+    formato: "carta_mano",
+    titulo: "Carta hecha a mano",
+    mensaje: "La dejé guardada en tu apartado de Rewards para cuando nos veamos."
+  },
+  "2026-11-30": {
+    formato: "musica_rewards",
+    titulo: "Música especial del día de hoy... (Rewards)",
+    mensaje: "Ve a tu apartado de Rewards para guardarla y añadirla a tu Dynamic Island."
+  }
 };
 
 /* =====================================================================
-   TEXTOS FIJOS DEL LIBRO SECRETO (PÁGINAS 1 A 4)
+   5. CARTAS DE DICIEMBRE (1 AL 31)
 ===================================================================== */
-const LIBRO_PAGINA_1_INICIO =
-  "¿Te acuerdas de cuando te pedí ser novios?, te lo recordaré...";
-
-const LIBRO_PAGINA_1_FINAL =
-  "Te agradezco por estos sesenta y un días juntos, capaz el día de hoy no lo sea, pero espero que esto signifique mucho para ti.";
-
-const LIBRO_PAGINA_2 =
-  "Sesenta y dos días y en ninguno te dejé de pensar. Te has convertido en alguien especial para mí en tan solo un poco de tiempo, todos estos días a tu lado fueron muy especiales y, no hay ninguno que no pueda olvidar. Gracias por ser esa luz que iluminó mis caminos en los tiempos más oscuros, por ser esa persona que me ayudó cuando más lo necesité, por ser ese apoyo en mi vida que siempre tendré, no puedo expresar con palabras lo mucho que siento, pero espero sean las suficientes para que tú sientas esto como algo de verdad.";
-
-const LIBRO_PAGINA_3 =
-  "¿Te acuerdas del primer mes? En esa ocasión te pido perdón por darte algo no tan grande, este próximo mes te espera algo mejor para ti, sé que nuestra relación no se trata de quién más dé, mucho menos que nuestro amor se trate de lo material, pero quiero demostrarte lo mucho que puedo darte viniendo de mí, espero que disfrutes el calendario que te hice, tanto como disfrutaré haciendo cosas para hacerte feliz.";
-
-const LIBRO_PAGINA_4 =
-  "¿Crees que el calendario es la única cosa que puede incluir cosas?, sigue viendo el libro...";
-
-/* =====================================================================
-   LÓGICA INTERNA (NO NECESITAS TOCAR DE AQUÍ PARA ABAJO)
-===================================================================== */
-
-const TOTAL_PAGINAS_LIBRO = 4 + RASPA_Y_GANA.length;
-const STORAGE_KEY_CARTAS  = "ana_adviento_2026_abiertas_v2";
-const STORAGE_KEY_RASPA   = "ana_libro_2026_raspados_v2";
-const STORAGE_KEY_CAJAS   = "ana_libro_2026_cajas_v2";
-const STORAGE_KEY_RULETA  = "ana_ruleta_2026_nov26_v2";
-
-const INCOGNITO_MODOS = [
-  {
-    etiqueta: "INCÓGNITO",
-    svg: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M12 22h24l-3-10H15l-3 10Z"/>
-      <path d="M7 22h34"/>
-      <circle cx="18" cy="31" r="4"/>
-      <circle cx="30" cy="31" r="4"/>
-      <path d="M22 31h4"/>
-    </svg>`
-  },
-  {
-    etiqueta: "SECRETO",
-    svg: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="8" y="14" width="32" height="22" rx="1.5"/>
-      <path d="M9 15l15 11 15-11"/>
-      <path d="M22.2 21.8a2.2 2.2 0 1 1 3.3 1.9c-.8.4-1.5.9-1.5 1.9"/>
-      <circle cx="24" cy="29.2" r="0.9" fill="currentColor"/>
-    </svg>`
-  },
-  {
-    etiqueta: "SIN PISTAS",
-    svg: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="24" cy="24" r="14" stroke-dasharray="3 3"/>
-      <path d="M20.5 19.5a3.7 3.7 0 0 1 7.2 1.2c0 2.3-3.7 2.8-3.7 5.3"/>
-      <circle cx="24" cy="30.5" r="1.1" fill="currentColor"/>
-    </svg>`
-  },
-  {
-    etiqueta: "MISTERIO",
-    svg: `<svg viewBox="0 0 48 48" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="13" y="21" width="22" height="16" rx="2"/>
-      <path d="M18 21v-4a6 6 0 0 1 12 0v4"/>
-      <circle cx="24" cy="28" r="2"/>
-      <path d="M24 30v3"/>
-    </svg>`
+const CARTAS_DIC = {
+  1: {
+    titulo: "1 de diciembre",
+    tipo: "ESPECIAL",
+    secuencia: {
+      intro: "Primer diciembre juntos, me alegra saber que es contigo.",
+      premio: "El premio del día de hoy es... ¡1 carta a mano y una nueva música del día!",
+      notaMano: "La carta a mano solo puedes reclamarla mientras sea un día que nos veamos.",
+      trackId: "musica_1dic"
+    }
   }
-];
+};
 
-const MINI_STAMPS = [
+// Textos del libro (páginas 1 a 4)
+const TEXTOS_LIBRO = {
+  p1a: "¿Te acuerdas de cuando te pedí ser novios? Te lo recordaré...",
+  p1b: "Te agradezco por estos sesenta y un días juntos; capaz el día de hoy no lo sea, pero espero que esto signifique mucho para ti.",
+  p2: "Sesenta y dos días y en ninguno te dejé de pensar. Te has convertido en alguien especial para mí en tan poco tiempo; todos estos días a tu lado fueron muy especiales y no hay ninguno que pueda olvidar. Gracias por ser esa luz que iluminó mis caminos en los tiempos más oscuros, por ser esa persona que me ayudó cuando más lo necesité y por ser ese apoyo en mi vida que siempre tendré. No puedo expresar con palabras lo mucho que siento, pero espero que sean las suficientes para que tú sientas esto como algo de verdad.",
+  p3: "¿Te acuerdas del primer mes? En esa ocasión te pido perdón por darte algo no tan grande; este próximo mes te espera algo mejor para ti. Sé que nuestra relación no se trata de quién dé más, mucho menos de que nuestro amor se trate de lo material, pero quiero demostrarte lo mucho que puedo darte viniendo de mí. Espero que disfrutes el calendario que te hice, tanto como disfrutaré haciendo cosas para hacerte feliz.",
+  p4: "¿Crees que el calendario es la única cosa que puede incluir cosas? Sigue viendo el libro..."
+};
+
+// --- Utilidades ---
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, "0");
+
+const KEYS = {
+  cartas:   "ana_adviento_2026_abiertas_v2",
+  raspa:    "ana_libro_2026_raspados_v2",
+  cajas:    "ana_libro_2026_cajas_v2",
+  ruleta:   "ana_ruleta_2026_nov26_v2",
+  usados:   "ana_tickets_usados_2026_v1",
+  musica:   "ana_musica_desbloqueada_2026_v1",
+  animados: "ana_rewards_animados_2026_v1"
+};
+
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  },
+  set(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+};
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Seguro de dos clics reutilizable (evita reclamar/usar por accidente) */
+function activarSeguroDosClics(btn, { normal, confirmar, alConfirmar }) {
+  let armado = false;
+  let timer = null;
+
+  btn.onclick = () => {
+    if (!armado) {
+      armado = true;
+      btn.classList.add("is-confirming");
+      btn.textContent = confirmar;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        armado = false;
+        btn.classList.remove("is-confirming");
+        btn.textContent = normal;
+      }, 4200);
+      return;
+    }
+
+    clearTimeout(timer);
+    armado = false;
+    btn.classList.remove("is-confirming");
+    alConfirmar();
+  };
+}
+
+const RASPA_LISTA = (() => {
+  const lista = [];
+  for (let d = 24; d <= 30; d++) {
+    const fecha = `${ANIO}-11-${pad(d)}`;
+    lista.push({ fecha, etiqueta: `${d} de noviembre`, ...(RASPA_EXTRA[fecha] || {}) });
+  }
+  for (let d = 1; d <= 21; d++) {
+    const fecha = `${ANIO}-12-${pad(d)}`;
+    lista.push({ fecha, etiqueta: `${d} de diciembre`, ...(RASPA_EXTRA[fecha] || {}) });
+  }
+  return lista;
+})();
+
+const TOTAL_PAGS = 4 + RASPA_LISTA.length;
+
+const STAMPS = [
   `<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 14V7M8 8C5.5 7 4.5 4.5 5 2c1.5.8 2.5 2 3 3.5C8.5 4 9.5 2.8 11 2c.5 2.5-.5 5-3 6Z"/></svg>`,
   `<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 2l1.5 4.5L14 8l-4.5 1.5L8 14l-1.5-4.5L2 8l4.5-1.5L8 2Z"/></svg>`,
   `<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10.5 3.5a5 5 0 1 0 2.5 9A4.2 4.2 0 0 1 10.5 3.5Z"/></svg>`,
   `<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 13V3M8 5L5 8M8 5l3 3M8 9l-4 3M8 9l4 3"/></svg>`
 ];
 
-const TONOS_PAPEL = ["#fbf6ec", "#f5efe3", "#f8f2e7", "#f3ece0", "#f9f4ea"];
+const PAPELES = ["#fcf6eb", "#f9ece6", "#f5ecdc", "#fbf2e7", "#f6e9de"];
+const SAMPLE_LABELS = ["DIC ??", "01 — 31", "SORPRESA", "UN DÍA MÁS"];
 
-// DOM Calendario
-const introScreen = document.getElementById("intro-screen");
-const btnEnter = document.getElementById("btn-enter");
-const mainApp = document.getElementById("main-app");
-const calendarGrid = document.getElementById("calendar-grid");
-const toastLock = document.getElementById("toast-lock");
-const toastLockText = document.getElementById("toast-lock-text");
+// Estado en memoria para modo prueba
+let memUsados = {};
+let memMusica = [];
+let memAnimados = [];
 
-const cdLabel = document.getElementById("countdown-label");
-const cdDays = document.getElementById("cd-days");
-const cdHours = document.getElementById("cd-hours");
-const cdMins = document.getElementById("cd-mins");
-const cdSecs = document.getElementById("cd-secs");
+const getUsados = () => (MODO_PRUEBA ? memUsados : store.get(KEYS.usados, {}));
+const marcarUsado = (id) => {
+  const map = getUsados();
+  map[id] = new Date().toISOString();
+  if (!MODO_PRUEBA) store.set(KEYS.usados, map);
+};
+const estaUsado = (id) => Boolean(getUsados()[id]);
 
-const incognitoWidget = document.getElementById("incognito-day-widget");
-const incognitoTag = document.getElementById("incognito-tag");
-const incognitoSvg = document.getElementById("incognito-svg");
+const getMusicaDesbloqueada = () => (MODO_PRUEBA ? memMusica : store.get(KEYS.musica, []));
+const guardarMusicaDesbloqueada = (lista) => {
+  if (MODO_PRUEBA) memMusica = lista;
+  else store.set(KEYS.musica, lista);
+};
 
-const letterModal = document.getElementById("letter-modal");
-const modalBackdrop = document.getElementById("modal-backdrop");
-const btnCloseModal = document.getElementById("btn-close-modal");
-const modalDate = document.getElementById("modal-date");
-const modalTag = document.getElementById("modal-tag");
-const modalTitle = document.getElementById("modal-title");
-const modalBody = document.getElementById("modal-body");
-const modalExtra = document.getElementById("modal-extra");
+// Reflejo Liquid Glass + paralaje suave en portada
+document.addEventListener("pointermove", (e) => {
+  const btn = e.target.closest(".glass-btn");
+  if (btn) {
+    const r = btn.getBoundingClientRect();
+    btn.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+    btn.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+  }
+  const folio = $("cover-folio");
+  if (folio && !$("intro-screen").classList.contains("is-leaving") && e.pointerType === "mouse") {
+    const rx = ((e.clientY / window.innerHeight) - 0.5) * -5;
+    const ry = ((e.clientX / window.innerWidth) - 0.5) * 6;
+    folio.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  }
+});
 
-// DOM Libro Secreto
-const secretTrigger = document.getElementById("secret-trigger");
-const radiantFlash = document.getElementById("radiant-flash");
-const secretOverlay = document.getElementById("secret-overlay");
-const secretBackdrop = document.getElementById("secret-backdrop");
-const btnCloseSecret = document.getElementById("btn-close-secret");
-const bookClosedView = document.getElementById("book-closed-view");
-const btnOpenBook = document.getElementById("btn-open-book");
-const bookOpenView = document.getElementById("book-open-view");
-const pageTurnLeaf = document.getElementById("page-turn-leaf");
-const bookPageContent = document.getElementById("book-page-content");
-const pageBookMark = document.getElementById("page-book-mark");
-const pageNumberLabel = document.getElementById("page-number-label");
-const btnPrevPage = document.getElementById("btn-prev-page");
-const btnNextPage = document.getElementById("btn-next-page");
-const pageJumpSelect = document.getElementById("page-jump-select");
-
-// DOM Ruleta
-const rouletteOverlay = document.getElementById("roulette-overlay");
-const rouletteCard = document.querySelector(".roulette-card");
-const rouletteBackdrop = document.getElementById("roulette-backdrop");
-const btnCloseRoulette = document.getElementById("btn-close-roulette");
-const rouletteCanvas = document.getElementById("roulette-canvas");
-const wheelPointer = document.getElementById("wheel-pointer");
-const btnSpinCenter = document.getElementById("btn-spin-center");
-const btnSpinMain = document.getElementById("btn-spin-main");
-const rouletteSpinBar = document.getElementById("roulette-spin-bar");
-const rouletteTimerPill = document.getElementById("roulette-timer-pill");
-const rouletteAttemptsPill = document.getElementById("roulette-attempts-pill");
-const rouletteSub = document.getElementById("roulette-sub");
-const rouletteResultBox = document.getElementById("roulette-result-box");
-const rouletteResultKicker = document.getElementById("roulette-result-kicker");
-const rouletteResultName = document.getElementById("roulette-result-name");
-const rouletteResultActions = document.getElementById("roulette-result-actions");
-const btnKeepPrize = document.getElementById("btn-keep-prize");
-const btnRetrySpin = document.getElementById("btn-retry-spin");
-const rouletteFab = document.getElementById("roulette-fab");
-const rouletteFabLabel = document.getElementById("roulette-fab-label");
-const previewToggleBar = document.getElementById("preview-toggle-bar");
-const btnTogglePreview = document.getElementById("btn-toggle-preview");
-const roulettePreviewControls = document.getElementById("roulette-preview-controls");
-const btnResetPreviewRoulette = document.getElementById("btn-reset-preview-roulette");
-const btnHidePreviewFromModal = document.getElementById("btn-hide-preview-from-modal");
-
-let toastTimer = null;
-let incognitoIndex = 0;
-let yaAnimadoEntrada = false;
-let ultimoSegundo = null;
-
-// Estado del libro
-let paginaActual = 1;
-let libroTimers = [];
-let scratchCountdownInterval = null;
-let memoriaPruebaCajas = {};
-
-function pad2(n) {
-  return String(n).padStart(2, "0");
+let toastId = null;
+function showToast(txt) {
+  $("toast-lock-text").textContent = txt;
+  $("toast-lock").classList.add("on");
+  clearTimeout(toastId);
+  toastId = setTimeout(() => $("toast-lock").classList.remove("on"), 3800);
 }
 
-function mostrarToast(texto) {
-  toastLockText.textContent = texto;
-  toastLock.classList.add("is-visible");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    toastLock.classList.remove("is-visible");
-  }, 3600);
+function flashBright(midFn) {
+  const f = $("radiant-flash");
+  f.classList.remove("is-active");
+  void f.offsetWidth;
+  f.classList.add("is-active");
+  setTimeout(midFn, 420);
+  setTimeout(() => f.classList.remove("is-active"), 1420);
+}
+
+function syncBodyScroll() {
+  document.body.style.overflow = document.querySelector(".overlay.is-open") ? "hidden" : "";
+}
+
+function setModal(el, open) {
+  el.classList.toggle("is-open", open);
+  el.setAttribute("aria-hidden", String(!open));
+  syncBodyScroll();
+}
+
+function fmtExact(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const seg = s % 60;
+  return d > 0 ? `${d}d ${pad(h)}h ${pad(m)}m ${pad(seg)}s` : `${pad(h)}h ${pad(m)}m ${pad(seg)}s`;
+}
+
+function fmtAudioTime(sec) {
+  if (!Number.isFinite(sec) || sec < 0) return "0:00";
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${pad(s)}`;
+}
+
+function emitDust(container, x, y, count = 1) {
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement("span");
+    dot.className = "dust-spark";
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.style.setProperty("--dx", `${(Math.random() - 0.5) * 60}px`);
+    dot.style.setProperty("--dy", `${(Math.random() - 0.5) * 60}px`);
+    container.appendChild(dot);
+    setTimeout(() => dot.remove(), 620);
+  }
 }
 
 /* =====================================================================
-   RULETA SORPRESA ARTESANAL (4:40 PM – 5:40 PM + PREVIEW)
+   DYNAMIC ISLAND · MÚSICA
 ===================================================================== */
+const island = $("dynamic-island");
+const audioEl = $("di-audio");
+let playlistActiva = [];
+let trackIdx = 0;
+let seeking = false;
 
-if (rouletteCanvas) {
-  rouletteCanvas.width = 760;
-  rouletteCanvas.height = 760;
+function reconstruirPlaylist() {
+  const extras = getMusicaDesbloqueada();
+  playlistActiva = [...PLAYLIST_BASE];
+  extras.forEach((id) => {
+    const tr = MUSICA_DESBLOQUEABLE[id];
+    if (tr && !playlistActiva.some((p) => p.id === tr.id)) {
+      playlistActiva.push(tr);
+    }
+  });
+  renderTracklist();
 }
 
-let previewActivaEnPantalla = PREVIEW_RULETA;
-let ruletaYaSpawneoAuto = false;
-let ruletaRotacion = 0.22;
-let ruletaGirando = false;
-let ruletaResultadoTemporal = null;
-let ruletaFaseLuz = 0;
+function renderTracklist() {
+  const list = $("di-tracklist");
+  list.innerHTML = "";
+  playlistActiva.forEach((tr, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = `di-track-item${i === trackIdx ? " active" : ""}`;
+    b.innerHTML = `<span>${pad(i + 1)}. ${tr.titulo}</span><span>${i === trackIdx ? "✦" : ""}</span>`;
+    b.onclick = () => loadTrack(i, true);
+    list.appendChild(b);
+  });
+}
 
-let estadoRuletaPreview = {
-  intentosUsados: 0,
-  premioElegido: null
+function loadTrack(idx, autoPlay = false) {
+  if (!playlistActiva.length) return;
+  trackIdx = ((idx % playlistActiva.length) + playlistActiva.length) % playlistActiva.length;
+  const tr = playlistActiva[trackIdx];
+
+  $("di-title-mini").textContent = tr.titulo;
+  $("di-artist-mini").textContent = tr.artista;
+  $("di-title").textContent = tr.titulo;
+  $("di-artist").textContent = tr.artista;
+  $("di-progress").value = 0;
+  $("di-time-cur").textContent = "0:00";
+  $("di-time-dur").textContent = "0:00";
+
+  audioEl.src = tr.archivo;
+  renderTracklist();
+
+  if (autoPlay) playAudioSafe();
+}
+
+function playAudioSafe() {
+  audioEl.play().catch(() => {
+    island.classList.remove("is-playing");
+    const tr = playlistActiva[trackIdx];
+    showToast(`Agrega "${tr.archivo}" en tu carpeta para escucharlo.`);
+  });
+}
+
+function togglePlay() {
+  if (audioEl.paused) playAudioSafe();
+  else audioEl.pause();
+}
+
+function setIslandExpanded(exp) {
+  island.classList.toggle("is-expanded", exp);
+  $("di-expand-trigger").setAttribute("aria-expanded", String(exp));
+  $("di-expanded").setAttribute("aria-hidden", String(!exp));
+}
+
+function reclamarMusicaEnIsland(trackId) {
+  const tr = MUSICA_DESBLOQUEABLE[trackId];
+  if (!tr) return;
+
+  const list = getMusicaDesbloqueada();
+  const esNueva = !list.includes(trackId);
+  if (esNueva) {
+    list.push(trackId);
+    guardarMusicaDesbloqueada(list);
+  }
+
+  reconstruirPlaylist();
+  const idx = playlistActiva.findIndex((p) => p.id === trackId);
+  if (idx !== -1) loadTrack(idx, true);
+
+  island.classList.remove("di-new-song");
+  void island.offsetWidth;
+  island.classList.add("di-new-song");
+  setTimeout(() => island.classList.remove("di-new-song"), 1200);
+
+  showToast(
+    esNueva
+      ? `✦ "${tr.titulo}" añadida a tu Dynamic Island.`
+      : `Reproduciendo "${tr.titulo}" en tu Dynamic Island.`
+  );
+}
+
+$("di-expand-trigger").onclick = () => setIslandExpanded(true);
+$("di-collapse").onclick = () => setIslandExpanded(false);
+$("di-toggle-play").onclick = (e) => { e.stopPropagation(); togglePlay(); };
+$("di-play").onclick = togglePlay;
+$("di-prev").onclick = () => loadTrack(trackIdx - 1, true);
+$("di-next").onclick = () => loadTrack(trackIdx + 1, true);
+
+audioEl.addEventListener("play", () => island.classList.add("is-playing"));
+audioEl.addEventListener("pause", () => island.classList.remove("is-playing"));
+audioEl.addEventListener("ended", () => {
+  if (playlistActiva.length > 1) loadTrack(trackIdx + 1, true);
+  else { audioEl.currentTime = 0; playAudioSafe(); }
+});
+audioEl.addEventListener("loadedmetadata", () => {
+  $("di-time-dur").textContent = fmtAudioTime(audioEl.duration);
+});
+audioEl.addEventListener("timeupdate", () => {
+  if (seeking || !audioEl.duration) return;
+  $("di-progress").value = (audioEl.currentTime / audioEl.duration) * 100;
+  $("di-time-cur").textContent = fmtAudioTime(audioEl.currentTime);
+});
+
+$("di-progress").addEventListener("input", (e) => {
+  seeking = true;
+  if (audioEl.duration) {
+    $("di-time-cur").textContent = fmtAudioTime((Number(e.target.value) / 100) * audioEl.duration);
+  }
+});
+$("di-progress").addEventListener("change", (e) => {
+  if (audioEl.duration) {
+    audioEl.currentTime = (Number(e.target.value) / 100) * audioEl.duration;
+  }
+  seeking = false;
+});
+
+document.addEventListener("pointerdown", (e) => {
+  if (island.classList.contains("is-expanded") && !island.contains(e.target)) {
+    setIslandExpanded(false);
+  }
+});
+
+/* =====================================================================
+   REWARDS · MISMO ESTILO FÍSICO DEL LIBRO + SEGURO DE 2 CLICS
+===================================================================== */
+const rewardDesbloqueado = (rw) => !rw.desbloqueo || MODO_PRUEBA || new Date() >= new Date(rw.desbloqueo);
+
+const SVG_ENVELOPE = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M4 6l8 6 8-6"/></svg>`;
+
+function renderRewards(conAnimacionMusica = false) {
+  const grid = $("rewards-grid");
+  grid.innerHTML = "";
+
+  const musicDesb = getMusicaDesbloqueada();
+  const animados = MODO_PRUEBA ? memAnimados : store.get(KEYS.animados, []);
+
+  REWARDS_LISTA.forEach((rw) => {
+    if (!rewardDesbloqueado(rw)) return;
+
+    const slot = document.createElement("div");
+    slot.className = "rw-slot";
+
+    if (rw.tipo === "ticket") {
+      // Mismo ticket troquelado del libro + botón con seguro de 2 clics
+      const usado = estaUsado(rw.id);
+      slot.innerHTML = `
+        <div class="vale-ticket${usado ? " is-used" : ""}">
+          <span class="vale-sheen" aria-hidden="true"></span>
+          ${usado ? `<span class="vale-used-stamp">✓ Usado</span>` : ""}
+          <div class="vale-main">
+            <span class="vale-kicker">${rw.kicker || "VALE OFICIAL · PARA ANA"}</span>
+            <h5 class="vale-title">${rw.titulo}</h5>
+            ${rw.nota ? `<p class="vale-desc">${rw.nota}</p>` : ""}
+            <span class="vale-foot">${rw.pie || "Canjeable cuando tú quieras"}</span>
+          </div>
+          <div class="vale-stub">
+            <span class="vale-stub-badge" aria-hidden="true">${usado ? "✓" : "✦"}</span>
+            <span class="vale-stub-word">${usado ? "USADO" : (rw.talon || "VÁLIDO")}</span>
+            <span class="vale-stub-num">${rw.numero || "NO. 01"}</span>
+          </div>
+        </div>
+        <div class="rw-ticket-footer">
+          <span class="rw-ticket-date">${rw.fecha || ""}</span>
+          <button class="glass-btn ${usado ? "" : "glass-wine"} mini-btn" type="button" ${usado ? "disabled" : ""}>
+            ${usado ? "✓ Vale usado" : "Usar vale"}
+          </button>
+        </div>
+      `;
+
+      if (!usado) {
+        const btn = slot.querySelector("button");
+        activarSeguroDosClics(btn, {
+          normal: "Usar vale",
+          confirmar: "¿Segura? Toca otra vez",
+          alConfirmar: () => {
+            marcarUsado(rw.id);
+            emitDust(slot, slot.clientWidth / 2, slot.clientHeight / 2, 14);
+            showToast(`Vale usado: "${rw.titulo}" · Tómale captura.`);
+            renderRewards(false);
+            if ($("secret-overlay").classList.contains("is-open") && pagActual >= 5) {
+              renderBookPage(pagActual);
+            }
+          }
+        });
+      }
+    } else if (rw.tipo === "carta_mano") {
+      // Mismo diseño lacrado de invitación + aviso + seguro de 2 clics
+      const usado = estaUsado(rw.id);
+      slot.innerHTML = `
+        <div class="vletter-card${usado ? " is-used" : ""}">
+          <span class="vletter-ribbon" aria-hidden="true"></span>
+          <div class="vletter-meta-row">
+            <span class="vletter-date-pill">${rw.fecha || ""}</span>
+            <span class="vletter-tag-pill">${rw.etiqueta || "CARTA FÍSICA"}</span>
+          </div>
+          <span class="vletter-icon" aria-hidden="true">${usado ? "✓" : SVG_ENVELOPE}</span>
+          <h5 class="vletter-title">${rw.titulo}</h5>
+          ${rw.nota ? `<p class="vletter-sub">${rw.nota}</p>` : ""}
+          <div class="reward-note-slot" style="width:100%"></div>
+          <div class="vletter-actions">
+            <button class="glass-btn ${usado ? "glass-light" : "glass-wine"} reward-cta" type="button" ${usado ? "disabled" : ""}>
+              ${usado ? "✓ Reclamada" : "Reclamar carta"}
+            </button>
+          </div>
+        </div>
+      `;
+
+      if (!usado) {
+        const btn = slot.querySelector(".reward-cta");
+        const noteSlot = slot.querySelector(".reward-note-slot");
+
+        btn.onclick = () => {
+          if (noteSlot.children.length) {
+            showToast(rw.avisoReclamo);
+            return;
+          }
+          noteSlot.innerHTML = `
+            <div class="reward-note-box">
+              <strong>Nota importante</strong>
+              ${rw.avisoReclamo}
+              <button class="glass-btn glass-light reward-confirm-btn" type="button">
+                Hoy nos vemos · Reclamar
+              </button>
+            </div>
+          `;
+          showToast(rw.avisoReclamo);
+
+          const confirmBtn = noteSlot.querySelector(".reward-confirm-btn");
+          activarSeguroDosClics(confirmBtn, {
+            normal: "Hoy nos vemos · Reclamar",
+            confirmar: "¿Segura? Toca otra vez",
+            alConfirmar: () => {
+              marcarUsado(rw.id);
+              emitDust(slot, slot.clientWidth / 2, slot.clientHeight / 2, 14);
+              showToast(`"${rw.titulo}" reclamada · ¡Disfrútala!`);
+              renderRewards(false);
+            }
+          });
+        };
+      }
+    } else if (rw.tipo === "musica") {
+      // Mismo diseño oscuro con vinilo giratorio + animación de guardado + seguro de 2 clics
+      const reclamada = musicDesb.includes(rw.trackId);
+      const debeAnimar = conAnimacionMusica && !reclamada && !animados.includes(rw.id);
+      if (debeAnimar) {
+        slot.classList.add("is-music-saving");
+        animados.push(rw.id);
+        if (!MODO_PRUEBA) store.set(KEYS.animados, animados);
+      }
+
+      const tr = MUSICA_DESBLOQUEABLE[rw.trackId];
+      slot.innerHTML = `
+        <div class="music-raspa-card">
+          <span class="music-raspa-vinyl" aria-hidden="true">♪</span>
+          <span class="music-save-banner">
+            <i class="music-save-disc" aria-hidden="true"></i>
+            <span>${reclamada ? "En tu Dynamic Island" : "Guardada en Rewards"}</span>
+          </span>
+          <span class="music-raspa-sub">${rw.fecha || ""} · ${rw.etiqueta || "MÚSICA"}</span>
+          <h5 class="music-raspa-title">${reclamada && tr ? tr.titulo : rw.titulo}</h5>
+          ${rw.nota ? `<p class="vletter-sub" style="color:rgba(251,243,232,.78)">${rw.nota}</p>` : ""}
+          <button class="glass-btn ${reclamada ? "" : "glass-wine"} reward-cta" type="button" style="margin-top:6px">
+            ${reclamada ? "▶ Escuchar en Dynamic Island" : "Reclamar música ✦"}
+          </button>
+        </div>
+      `;
+
+      const btn = slot.querySelector(".reward-cta");
+      if (reclamada) {
+        btn.onclick = () => reclamarMusicaEnIsland(rw.trackId);
+      } else {
+        activarSeguroDosClics(btn, {
+          normal: "Reclamar música ✦",
+          confirmar: "¿Añadir a Dynamic Island? Toca otra vez",
+          alConfirmar: () => {
+            reclamarMusicaEnIsland(rw.trackId);
+            emitDust(slot, slot.clientWidth / 2, slot.clientHeight / 2, 16);
+            renderRewards(false);
+          }
+        });
+      }
+
+      if (debeAnimar) {
+        setTimeout(() => emitDust(slot, slot.clientWidth / 2, 56, 14), 280);
+      }
+    } else {
+      // Cartas Virtuales (#1 y #2) con el mismo estilo lacrado de recompensa
+      const hasLink = Boolean(rw.link && rw.link.trim());
+      slot.innerHTML = `
+        <div class="vletter-card">
+          <span class="vletter-ribbon" aria-hidden="true"></span>
+          <div class="vletter-meta-row">
+            <span class="vletter-date-pill">${rw.fecha || ""}</span>
+            <span class="vletter-tag-pill">${rw.etiqueta || "CARTA VIRTUAL"}</span>
+          </div>
+          <span class="vletter-icon" aria-hidden="true">${SVG_ENVELOPE}</span>
+          <h5 class="vletter-title">${rw.titulo}</h5>
+          ${rw.nota ? `<p class="vletter-sub">${rw.nota}</p>` : ""}
+          <div class="vletter-actions">
+            ${
+              hasLink
+                ? `<a class="glass-btn glass-wine reward-cta" href="${rw.link}" target="_blank" rel="noopener noreferrer">Abrir carta virtual →</a>`
+                : `<button class="glass-btn glass-light reward-cta" type="button" disabled>Próximamente</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    grid.appendChild(slot);
+  });
+}
+
+function abrirRewards(conAnimacion = true) {
+  renderRewards(conAnimacion);
+  setModal($("rewards-overlay"), true);
+}
+
+/* =====================================================================
+   RULETA PERMANENTE
+===================================================================== */
+let ruletaAng = 0.22;
+let ruletaGirando = false;
+let ruletaTemp = null;
+let faseLuz = 0;
+
+const getRuletaState = () =>
+  MODO_PRUEBA
+    ? (window._testRuleta ||= { intentosUsados: 0, premioElegido: null })
+    : store.get(KEYS.ruleta, { intentosUsados: 0, premioElegido: null });
+
+const saveRuletaState = (st) => {
+  if (MODO_PRUEBA) window._testRuleta = st;
+  else store.set(KEYS.ruleta, st);
 };
 
-function ruletaEstaEnVentanaReal() {
-  const ahora = new Date();
-  return ahora >= RULETA_INICIO && ahora < RULETA_FIN;
-}
-
-function ruletaDebeEstarActiva() {
-  return previewActivaEnPantalla || ruletaEstaEnVentanaReal();
-}
-
-function leerEstadoRuleta() {
-  if (previewActivaEnPantalla && !ruletaEstaEnVentanaReal()) {
-    return estadoRuletaPreview;
-  }
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY_RULETA);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return {
-        intentosUsados: Number(parsed.intentosUsados) || 0,
-        premioElegido: parsed.premioElegido || null
-      };
-    }
-  } catch {}
-  return { intentosUsados: 0, premioElegido: null };
-}
-
-function guardarEstadoRuleta(estado) {
-  if (previewActivaEnPantalla && !ruletaEstaEnVentanaReal()) {
-    estadoRuletaPreview = estado;
-    return;
-  }
-  try {
-    localStorage.setItem(STORAGE_KEY_RULETA, JSON.stringify(estado));
-  } catch {}
-}
-
-/* Selección ponderada: los 2 dorados son difíciles (~3.5% c/u) pero posibles */
-function elegirGajoConPeso() {
-  const totalPeso = RULETA_PREMIOS.reduce((acc, p) => acc + (p.peso || 10), 0);
-  let r = Math.random() * totalPeso;
+function pickWeighted() {
+  const sum = RULETA_PREMIOS.reduce((a, p) => a + p.peso, 0);
+  let r = Math.random() * sum;
   for (let i = 0; i < RULETA_PREMIOS.length; i++) {
-    r -= RULETA_PREMIOS[i].peso || 10;
+    r -= RULETA_PREMIOS[i].peso;
     if (r <= 0) return i;
   }
   return RULETA_PREMIOS.length - 1;
 }
 
-/* Estrellita de 4 puntas dibujada en los gajos dorados */
-function dibujarEstrellita(ctx, x, y, r, color) {
+function drawStar(ctx, x, y, r, color) {
   ctx.save();
   ctx.translate(x, y);
   ctx.beginPath();
@@ -381,235 +782,128 @@ function dibujarEstrellita(ctx, x, y, r, color) {
   ctx.quadraticCurveTo(0, 0, 0, r);
   ctx.quadraticCurveTo(0, 0, -r, 0);
   ctx.quadraticCurveTo(0, 0, 0, -r);
-  ctx.closePath();
   ctx.fillStyle = color;
   ctx.fill();
   ctx.restore();
 }
 
-/* Dibujo detallado de la ruleta con bisel de latón, sombreado y luces cálidas */
-function dibujarRuleta(angulo, faseLuz = 0) {
-  if (!rouletteCanvas) return;
-  const ctx = rouletteCanvas.getContext("2d");
-  const size = rouletteCanvas.width;
-  const cx = size / 2;
-  const cy = size / 2;
-  const outerRimR = size / 2 - 4;
-  const wheelR = outerRimR - 26;
-  const total = RULETA_PREMIOS.length;
-  const arc = (Math.PI * 2) / total;
+function drawWheel(ang, luz = 0) {
+  const c = $("roulette-canvas");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const size = c.width, cx = size / 2, cy = size / 2;
+  const outerR = size / 2 - 4, wheelR = outerR - 26;
+  const n = RULETA_PREMIOS.length, arc = (Math.PI * 2) / n;
 
-  // Paleta artesanal para los 6 gajos normales
-  const paletaNormal = [
-    { top: "#284336", bottom: "#182b22", texto: "#f8efdf" }, // verde pino
-    { top: "#faf2e2", bottom: "#eadcc4", texto: "#2d1910" }, // pergamino crema
-    { top: "#9a2d33", bottom: "#6e1b20", texto: "#fbf1e3" }, // lacre vino
-    { top: "#47281a", bottom: "#2b160d", texto: "#f7e8ce" }, // café oscuro
-    { top: "#536f5a", bottom: "#39503f", texto: "#f9f1e2" }, // salvia botánico
-    { top: "#bc726d", bottom: "#944f4a", texto: "#fdf5eb" }  // tulipán antiguo
+  const tonos = [
+    ["#8b1a2e", "#540c1a", "#fbf2e6"],
+    ["#faf2e4", "#eadbc4", "#2e0d14"],
+    ["#571526", "#310813", "#f9ece0"],
+    ["#472315", "#251108", "#f7e8ce"],
+    ["#b35966", "#7d313d", "#fdf5ee"],
+    ["#233b2f", "#12221a", "#f8efdf"]
   ];
-  let idxPaleta = 0;
+  let pi = 0;
 
   ctx.clearRect(0, 0, size, size);
 
-  /* --- CAPA 1: BISEL EXTERIOR FIJO DE MADERA OSCURA Y LATÓN --- */
-  const rimGrad = ctx.createRadialGradient(cx - 55, cy - 65, wheelR - 10, cx, cy, outerRimR);
-  rimGrad.addColorStop(0, "#5a3521");
-  rimGrad.addColorStop(0.65, "#2f190f");
-  rimGrad.addColorStop(1, "#1b0d07");
+  const rim = ctx.createRadialGradient(cx - 55, cy - 65, wheelR - 10, cx, cy, outerR);
+  rim.addColorStop(0, "#681627");
+  rim.addColorStop(0.65, "#330812");
+  rim.addColorStop(1, "#180308");
   ctx.beginPath();
-  ctx.arc(cx, cy, outerRimR, 0, Math.PI * 2);
-  ctx.fillStyle = rimGrad;
+  ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+  ctx.fillStyle = rim;
   ctx.fill();
-
-  // Filete dorado exterior
-  ctx.beginPath();
-  ctx.arc(cx, cy, outerRimR - 2, 0, Math.PI * 2);
-  ctx.strokeStyle = "#dfc077";
+  ctx.strokeStyle = "#e6c67b";
   ctx.lineWidth = 3;
   ctx.stroke();
 
-  // 24 lucecitas cálidas fijas en el marco exterior
-  const numLuces = 24;
-  const luzR = wheelR + 13;
-  for (let i = 0; i < numLuces; i++) {
-    const a = (i / numLuces) * Math.PI * 2 - Math.PI / 2;
-    const lx = cx + Math.cos(a) * luzR;
-    const ly = cy + Math.sin(a) * luzR;
-    const encendida = (i + faseLuz) % 2 === 0;
-
-    if (encendida) {
-      const glow = ctx.createRadialGradient(lx, ly, 1, lx, ly, 10);
-      glow.addColorStop(0, "rgba(255, 244, 198, 0.95)");
-      glow.addColorStop(0.45, "rgba(237, 195, 102, 0.48)");
-      glow.addColorStop(1, "rgba(237, 195, 102, 0)");
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2 - Math.PI / 2;
+    const lx = cx + Math.cos(a) * (wheelR + 13);
+    const ly = cy + Math.sin(a) * (wheelR + 13);
+    const on = (i + luz) % 2 === 0;
+    if (on) {
+      const g = ctx.createRadialGradient(lx, ly, 1, lx, ly, 10);
+      g.addColorStop(0, "rgba(255,244,198,.95)");
+      g.addColorStop(0.5, "rgba(237,195,102,.45)");
+      g.addColorStop(1, "transparent");
       ctx.beginPath();
       ctx.arc(lx, ly, 10, 0, Math.PI * 2);
-      ctx.fillStyle = glow;
+      ctx.fillStyle = g;
       ctx.fill();
     }
-
     ctx.beginPath();
-    ctx.arc(lx, ly, 4.1, 0, Math.PI * 2);
-    ctx.fillStyle = encendida ? "#fff5cf" : "#8b6935";
+    ctx.arc(lx, ly, 4, 0, Math.PI * 2);
+    ctx.fillStyle = on ? "#fff5cf" : "#8b6935";
     ctx.fill();
-    ctx.strokeStyle = "rgba(43, 24, 16, 0.65)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
   }
 
-  /* --- CAPA 2: DISCO GIRATORIO CON LOS 8 GAJOS --- */
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
   ctx.clip();
 
-  for (let i = 0; i < total; i++) {
-    const premio = RULETA_PREMIOS[i];
-    const inicio = angulo + i * arc;
-    const fin = inicio + arc;
-    const mid = inicio + arc / 2;
-
+  RULETA_PREMIOS.forEach((p, i) => {
+    const a0 = ang + i * arc, a1 = a0 + arc, mid = a0 + arc / 2;
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.arc(cx, cy, wheelR, inicio, fin);
+    ctx.arc(cx, cy, wheelR, a0, a1);
     ctx.closePath();
 
-    let colorTexto = "#fbf4e6";
-
-    if (premio.dorado) {
-      // Lámina de oro artesanal con reflejo metálico
-      const gx = cx + Math.cos(mid) * wheelR;
-      const gy = cy + Math.sin(mid) * wheelR;
-      const grad = ctx.createLinearGradient(cx, cy, gx, gy);
+    const grad = ctx.createLinearGradient(cx, cy, cx + Math.cos(mid) * wheelR, cy + Math.sin(mid) * wheelR);
+    let txtColor;
+    if (p.dorado) {
       grad.addColorStop(0, "#b88628");
-      grad.addColorStop(0.32, "#e8c469");
-      grad.addColorStop(0.58, "#fff0bd");
-      grad.addColorStop(0.82, "#d8a845");
+      grad.addColorStop(0.35, "#ebd07a");
+      grad.addColorStop(0.58, "#fff1c0");
+      grad.addColorStop(0.84, "#d8a845");
       grad.addColorStop(1, "#f7df94");
-      ctx.fillStyle = grad;
-      colorTexto = "#2b160a";
+      txtColor = "#2b1208";
     } else {
-      const p = paletaNormal[idxPaleta % paletaNormal.length];
-      idxPaleta++;
-      const gx = cx + Math.cos(mid) * wheelR;
-      const gy = cy + Math.sin(mid) * wheelR;
-      const grad = ctx.createLinearGradient(cx, cy, gx, gy);
-      grad.addColorStop(0, p.bottom);
-      grad.addColorStop(0.65, p.top);
-      grad.addColorStop(1, p.bottom);
-      ctx.fillStyle = grad;
-      colorTexto = p.texto;
+      const [c1, c2, tc] = tonos[pi++ % tonos.length];
+      grad.addColorStop(0, c2);
+      grad.addColorStop(0.65, c1);
+      grad.addColorStop(1, c2);
+      txtColor = tc;
     }
-
+    ctx.fillStyle = grad;
     ctx.fill();
 
-    // Brillos y marco fino dentro de los 2 gajos dorados
-    if (premio.dorado) {
-      ctx.save();
-      ctx.clip();
-
-      // Líneas suaves de reflejo metálico
-      ctx.strokeStyle = "rgba(255, 252, 234, 0.35)";
-      ctx.lineWidth = 2;
-      for (let rLine = 100; rLine < wheelR; rLine += 36) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, rLine, inicio + 0.04, fin - 0.04);
-        ctx.stroke();
-      }
-
-      // Arco ornamental cerca del borde exterior
-      ctx.beginPath();
-      ctx.arc(cx, cy, wheelR - 14, inicio + 0.05, fin - 0.05);
-      ctx.strokeStyle = "rgba(110, 69, 10, 0.45)";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-
-      // Pequeñas estrellitas en las puntas del gajo dorado
-      const sx = cx + Math.cos(mid) * (wheelR - 26);
-      const sy = cy + Math.sin(mid) * (wheelR - 26);
-      dibujarEstrellita(ctx, sx, sy, 8, "rgba(255, 252, 236, 0.92)");
-      ctx.restore();
-    } else {
-      // Filete interno sutil para acabado editorial
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, wheelR - 14, inicio + 0.05, fin - 0.05);
-      ctx.strokeStyle =
-        colorTexto === "#2d1910" ? "rgba(65, 36, 24, 0.16)" : "rgba(246, 224, 173, 0.22)";
-      ctx.lineWidth = 1.3;
-      ctx.stroke();
-      ctx.restore();
+    if (p.dorado) {
+      drawStar(ctx, cx + Math.cos(mid) * (wheelR - 25), cy + Math.sin(mid) * (wheelR - 25), 8, "rgba(255,252,236,.92)");
     }
 
-    // División dorada entre gajos
     ctx.beginPath();
     ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + Math.cos(inicio) * wheelR, cy + Math.sin(inicio) * wheelR);
-    ctx.strokeStyle = "rgba(235, 203, 132, 0.78)";
-    ctx.lineWidth = 2.4;
+    ctx.lineTo(cx + Math.cos(a0) * wheelR, cy + Math.sin(a0) * wheelR);
+    ctx.strokeStyle = "rgba(240,210,140,.78)";
+    ctx.lineWidth = 2.3;
     ctx.stroke();
 
-    // Texto elegante centrado radialmente
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(mid);
     ctx.textAlign = "right";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = colorTexto;
-
-    if (premio.dorado) {
-      ctx.shadowColor = "rgba(255, 248, 218, 0.55)";
-      ctx.shadowBlur = 4;
-      ctx.font = '600 28px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText(premio.corto, wheelR - 42, 1);
-    } else {
-      ctx.shadowColor = "rgba(0, 0, 0, 0.16)";
-      ctx.shadowBlur = 2;
-      ctx.font = '500 27px "Cormorant Garamond", Georgia, serif';
-      ctx.fillText(premio.corto, wheelR - 28, 1);
-    }
+    ctx.fillStyle = txtColor;
+    ctx.font = p.dorado
+      ? '600 28px "Cormorant Garamond", Georgia, serif'
+      : '500 27px "Cormorant Garamond", Georgia, serif';
+    ctx.fillText(p.corto, wheelR - (p.dorado ? 42 : 28), 1);
     ctx.restore();
-  }
+  });
 
-  // Clavos metálicos (topes) en cada división del disco
-  for (let i = 0; i < total; i++) {
-    const a = angulo + i * arc;
-    const px = cx + Math.cos(a) * (wheelR - 10);
-    const py = cy + Math.sin(a) * (wheelR - 10);
-    const pegGrad = ctx.createRadialGradient(px - 2, py - 2, 1, px, py, 6);
-    pegGrad.addColorStop(0, "#fff8dc");
-    pegGrad.addColorStop(0.55, "#dfb55b");
-    pegGrad.addColorStop(1, "#7d5517");
+  for (let i = 0; i < n; i++) {
+    const a = ang + i * arc;
     ctx.beginPath();
-    ctx.arc(px, py, 5.4, 0, Math.PI * 2);
-    ctx.fillStyle = pegGrad;
+    ctx.arc(cx + Math.cos(a) * (wheelR - 10), cy + Math.sin(a) * (wheelR - 10), 5, 0, Math.PI * 2);
+    ctx.fillStyle = "#f4d88c";
     ctx.fill();
-    ctx.strokeStyle = "rgba(43, 24, 16, 0.55)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
   }
-
-  // Sombra interior suave en el borde del disco y alrededor del sello central
-  const innerShadow = ctx.createRadialGradient(cx, cy, wheelR - 28, cx, cy, wheelR);
-  innerShadow.addColorStop(0, "rgba(0, 0, 0, 0)");
-  innerShadow.addColorStop(1, "rgba(20, 10, 5, 0.34)");
-  ctx.beginPath();
-  ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
-  ctx.fillStyle = innerShadow;
-  ctx.fill();
-
-  const hubShadow = ctx.createRadialGradient(cx, cy, 42, cx, cy, 94);
-  hubShadow.addColorStop(0, "rgba(20, 10, 5, 0.45)");
-  hubShadow.addColorStop(1, "rgba(20, 10, 5, 0)");
-  ctx.beginPath();
-  ctx.arc(cx, cy, 94, 0, Math.PI * 2);
-  ctx.fillStyle = hubShadow;
-  ctx.fill();
 
   ctx.restore();
-
-  // Aro dorado pulido que separa el marco de madera del disco giratorio
   ctx.beginPath();
   ctx.arc(cx, cy, wheelR, 0, Math.PI * 2);
   ctx.strokeStyle = "#e8c87a";
@@ -617,1258 +911,995 @@ function dibujarRuleta(angulo, faseLuz = 0) {
   ctx.stroke();
 }
 
-function lanzarDestellosPremio(esDorado) {
-  if (!rouletteCard) return;
-  const colores = esDorado
-    ? ["#fff4c4", "#e9c162", "#d19b32", "#f8e29b"]
-    : ["#e3be6d", "#c97b76", "#f5ebd8", "#a9864c"];
-  const cantidad = esDorado ? 26 : 12;
+const gajoBajoAguja = (ang) => {
+  const n = RULETA_PREMIOS.length, arc = (Math.PI * 2) / n;
+  return Math.floor(((((1.5 * Math.PI - ang) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / arc) % n;
+};
 
-  for (let i = 0; i < cantidad; i++) {
-    const sp = document.createElement("span");
-    sp.className = "roulette-spark";
-    const ang = (Math.PI * 2 * i) / cantidad + (Math.random() - 0.5) * 0.4;
-    const dist = (esDorado ? 115 : 75) + Math.random() * 85;
-    sp.style.setProperty("--dx", `${Math.cos(ang) * dist}px`);
-    sp.style.setProperty("--dy", `${Math.sin(ang) * dist}px`);
-    sp.style.setProperty("--dur", `${0.75 + Math.random() * 0.55}s`);
-    sp.style.background = colores[i % colores.length];
-    if (esDorado) {
-      sp.style.boxShadow = "0 0 8px rgba(240, 204, 112, 0.9)";
-    }
-    rouletteCard.appendChild(sp);
-    setTimeout(() => sp.remove(), 1400);
+function spawnSparks(gold) {
+  const card = document.querySelector(".roulette-card");
+  const cols = gold ? ["#fff4c4", "#e9c162", "#d19b32"] : ["#e8c473", "#c44156", "#f7ecdc"];
+  const count = gold ? 24 : 12;
+  for (let i = 0; i < count; i++) {
+    const s = document.createElement("span");
+    s.className = "spark";
+    const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+    const d = (gold ? 115 : 75) + Math.random() * 80;
+    s.style.setProperty("--dx", `${Math.cos(a) * d}px`);
+    s.style.setProperty("--dy", `${Math.sin(a) * d}px`);
+    s.style.setProperty("--dur", `${0.75 + Math.random() * 0.5}s`);
+    s.style.background = cols[i % cols.length];
+    card.appendChild(s);
+    setTimeout(() => s.remove(), 1350);
   }
 }
 
-function indiceBajoAguja(angulo) {
-  const total = RULETA_PREMIOS.length;
-  const arc = (Math.PI * 2) / total;
-  const rel = (((1.5 * Math.PI - angulo) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  return Math.floor(rel / arc) % total;
-}
+function syncRuletaUI() {
+  const st = getRuletaState();
+  const left = Math.max(0, RULETA_MAX - st.intentosUsados);
+  $("roulette-attempts-pill").textContent = st.premioElegido ? "Premio elegido" : `${left} ${left === 1 ? "intento" : "intentos"}`;
 
-function actualizarUIRuleta() {
-  const estado = leerEstadoRuleta();
-  const restantes = Math.max(0, RULETA_MAX_INTENTOS - estado.intentosUsados);
+  const box = $("roulette-result-box");
+  const bar = $("roulette-spin-bar");
+  const cBtn = $("btn-spin-center");
 
-  rouletteAttemptsPill.textContent =
-    estado.premioElegido
-      ? "Premio elegido"
-      : `${restantes} ${restantes === 1 ? "intento" : "intentos"}`;
-
-  if (estado.premioElegido) {
-    rouletteSub.innerHTML =
-      "Ya elegiste tu <strong>único premio</strong> de la ruleta. Tómale captura para reclamarlo.";
-    rouletteSpinBar.classList.add("hidden");
-    btnSpinCenter.disabled = true;
-    btnSpinCenter.querySelector("span").textContent = "LISTO";
-
-    rouletteResultBox.classList.remove("hidden");
-    rouletteResultBox.classList.add("is-claimed");
-    rouletteResultBox.classList.toggle("is-gold", Boolean(estado.premioElegido.dorado));
-    rouletteResultKicker.textContent = estado.premioElegido.dorado
-      ? "✦ TU PREMIO DORADO DEFINITIVO ✦"
-      : "TU ÚNICO PREMIO DEFINITIVO";
-    rouletteResultName.textContent = estado.premioElegido.completo;
-    rouletteResultActions.classList.add("hidden");
+  if (st.premioElegido) {
+    $("roulette-sub").innerHTML = "Ya elegiste tu <strong>único premio</strong>. Tómale captura para reclamarlo.";
+    bar.classList.add("hidden");
+    cBtn.disabled = true;
+    cBtn.querySelector("span").textContent = "LISTO";
+    box.classList.remove("hidden");
+    box.classList.add("claimed");
+    box.classList.toggle("gold", Boolean(st.premioElegido.dorado));
+    $("roulette-result-kicker").textContent = st.premioElegido.dorado ? "✦ TU PREMIO DORADO DEFINITIVO ✦" : "TU ÚNICO PREMIO DEFINITIVO";
+    $("roulette-result-name").textContent = st.premioElegido.completo;
+    $("roulette-result-actions").classList.add("hidden");
     return;
   }
 
-  rouletteResultBox.classList.remove("is-claimed");
-  rouletteSub.innerHTML =
-    "Tienes 10 intentos, pero solo te puedes quedar con <strong>un único premio</strong>.";
+  box.classList.remove("claimed");
+  $("roulette-sub").innerHTML = "Tienes 10 intentos, pero solo te puedes quedar con <strong>un único premio</strong>.";
 
-  if (ruletaResultadoTemporal) {
-    rouletteSpinBar.classList.add("hidden");
-    btnSpinCenter.disabled = true;
-    btnSpinCenter.querySelector("span").textContent = "ELIGE";
-
-    rouletteResultBox.classList.remove("hidden");
-    rouletteResultBox.classList.toggle("is-gold", Boolean(ruletaResultadoTemporal.dorado));
-    rouletteResultKicker.textContent = ruletaResultadoTemporal.dorado
-      ? "✦ TE SALIÓ UN PREMIO DORADO ✦"
-      : "TE SALIÓ";
-    rouletteResultName.textContent = ruletaResultadoTemporal.completo;
-    rouletteResultActions.classList.remove("hidden");
-
-    btnRetrySpin.textContent = `Girar otra vez (${restantes})`;
-    btnRetrySpin.style.display = restantes > 0 ? "" : "none";
+  if (ruletaTemp) {
+    bar.classList.add("hidden");
+    cBtn.disabled = true;
+    cBtn.querySelector("span").textContent = "ELIGE";
+    box.classList.remove("hidden");
+    box.classList.toggle("gold", Boolean(ruletaTemp.dorado));
+    $("roulette-result-kicker").textContent = ruletaTemp.dorado ? "✦ TE SALIÓ UN PREMIO DORADO ✦" : "TE SALIÓ";
+    $("roulette-result-name").textContent = ruletaTemp.completo;
+    $("roulette-result-actions").classList.remove("hidden");
+    $("btn-retry-spin").textContent = `Girar otra vez (${left})`;
+    $("btn-retry-spin").classList.toggle("hidden", left <= 0);
     return;
   }
 
-  rouletteResultBox.classList.add("hidden");
-  rouletteSpinBar.classList.remove("hidden");
-  btnSpinMain.disabled = ruletaGirando || restantes <= 0;
-  btnSpinCenter.disabled = ruletaGirando || restantes <= 0;
-  btnSpinCenter.querySelector("span").textContent = ruletaGirando ? "..." : "GIRAR";
-  btnSpinMain.textContent = ruletaGirando ? "Girando..." : "Girar la ruleta";
+  box.classList.add("hidden");
+  bar.classList.remove("hidden");
+  $("btn-spin-main").disabled = ruletaGirando || left <= 0;
+  cBtn.disabled = ruletaGirando || left <= 0;
+  cBtn.querySelector("span").textContent = ruletaGirando ? "..." : "GIRAR";
+  $("btn-spin-main").textContent = ruletaGirando ? "Girando..." : "Girar la ruleta";
 }
 
 function girarRuleta() {
   if (ruletaGirando) return;
-  const estado = leerEstadoRuleta();
-  const restantes = RULETA_MAX_INTENTOS - estado.intentosUsados;
-  if (estado.premioElegido || restantes <= 0) return;
+  const st = getRuletaState();
+  if (st.premioElegido || st.intentosUsados >= RULETA_MAX) return;
 
   ruletaGirando = true;
-  ruletaResultadoTemporal = null;
+  ruletaTemp = null;
+  st.intentosUsados += 1;
+  saveRuletaState(st);
+  syncRuletaUI();
 
-  estado.intentosUsados += 1;
-  guardarEstadoRuleta(estado);
-  actualizarUIRuleta();
+  const arc = (Math.PI * 2) / RULETA_PREMIOS.length;
+  const target = pickWeighted();
+  const vueltas = 6 + Math.floor(Math.random() * 3);
+  const offset = (0.18 + Math.random() * 0.64) * arc;
+  const targetMod = (((1.5 * Math.PI - (target * arc + offset)) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 
-  const total = RULETA_PREMIOS.length;
-  const arc = (Math.PI * 2) / total;
+  const start = ruletaAng;
+  const curMod = ((start % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+  let delta = targetMod - curMod;
+  if (delta <= 0) delta += Math.PI * 2;
+  const end = start + vueltas * Math.PI * 2 + delta;
 
-  // Elegir gajo usando las probabilidades (dorados difíciles pero posibles)
-  const gajoDestino = elegirGajoConPeso();
-  const vueltas = 6 + Math.floor(Math.random() * 3); // 6 a 8 vueltas
-  const offsetDentroGajo = (0.18 + Math.random() * 0.64) * arc;
+  const t0 = performance.now(), dur = 5000;
+  let prevGajo = gajoBajoAguja(start), tickId;
 
-  const anguloObjetivoMod =
-    (((1.5 * Math.PI - (gajoDestino * arc + offsetDentroGajo)) % (Math.PI * 2)) + Math.PI * 2) %
-    (Math.PI * 2);
+  function step(now) {
+    const p = Math.min(1, (now - t0) / dur);
+    ruletaAng = start + (end - start) * (1 - Math.pow(1 - p, 5));
 
-  const inicioRot = ruletaRotacion;
-  const actualMod = ((inicioRot % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  let deltaMod = anguloObjetivoMod - actualMod;
-  if (deltaMod <= 0) deltaMod += Math.PI * 2;
-
-  const destinoRot = inicioRot + vueltas * Math.PI * 2 + deltaMod;
-  const duracion = 5200; // Final lento y con suspenso
-  const tInicio = performance.now();
-  let ultimoGajo = indiceBajoAguja(inicioRot);
-  let tickTimer = null;
-
-  function animar(ahora) {
-    const progreso = Math.min(1, (ahora - tInicio) / duracion);
-    const eased = 1 - Math.pow(1 - progreso, 5);
-    ruletaRotacion = inicioRot + (destinoRot - inicioRot) * eased;
-
-    const gajoActual = indiceBajoAguja(ruletaRotacion);
-    if (gajoActual !== ultimoGajo) {
-      ultimoGajo = gajoActual;
-      ruletaFaseLuz = (ruletaFaseLuz + 1) % 2;
-      wheelPointer.classList.add("is-ticking");
-      clearTimeout(tickTimer);
-      tickTimer = setTimeout(() => wheelPointer.classList.remove("is-ticking"), 65);
+    const g = gajoBajoAguja(ruletaAng);
+    if (g !== prevGajo) {
+      prevGajo = g;
+      faseLuz ^= 1;
+      $("wheel-pointer").classList.add("tick");
+      clearTimeout(tickId);
+      tickId = setTimeout(() => $("wheel-pointer").classList.remove("tick"), 65);
     }
 
-    dibujarRuleta(ruletaRotacion, ruletaFaseLuz);
-
-    if (progreso < 1) {
-      requestAnimationFrame(animar);
-      return;
-    }
+    drawWheel(ruletaAng, faseLuz);
+    if (p < 1) return requestAnimationFrame(step);
 
     ruletaGirando = false;
-    const ganador = RULETA_PREMIOS[indiceBajoAguja(ruletaRotacion)];
-    const estadoActual = leerEstadoRuleta();
+    const win = RULETA_PREMIOS[gajoBajoAguja(ruletaAng)];
+    const cur = getRuletaState();
+    spawnSparks(win.dorado);
 
-    lanzarDestellosPremio(Boolean(ganador.dorado));
-
-    if (estadoActual.intentosUsados >= RULETA_MAX_INTENTOS) {
-      estadoActual.premioElegido = ganador;
-      guardarEstadoRuleta(estadoActual);
-      ruletaResultadoTemporal = null;
-      mostrarToast("Último intento · Este quedó como tu premio definitivo.");
+    if (cur.intentosUsados >= RULETA_MAX) {
+      cur.premioElegido = win;
+      saveRuletaState(cur);
+      ruletaTemp = null;
+      showToast("Último intento · Este quedó como tu premio definitivo.");
     } else {
-      ruletaResultadoTemporal = ganador;
+      ruletaTemp = win;
     }
-
-    actualizarUIRuleta();
+    syncRuletaUI();
   }
-
-  requestAnimationFrame(animar);
+  requestAnimationFrame(step);
 }
 
-function abrirRuleta(conDestello = false) {
-  dibujarRuleta(ruletaRotacion, ruletaFaseLuz);
-  actualizarUIRuleta();
-
-  if (conDestello) {
-    radiantFlash.classList.remove("is-active");
-    void radiantFlash.offsetWidth;
-    radiantFlash.classList.add("is-active");
-    setTimeout(() => {
-      rouletteOverlay.classList.add("is-open");
-      rouletteOverlay.setAttribute("aria-hidden", "false");
-      document.body.style.overflow = "hidden";
-    }, 360);
-    setTimeout(() => radiantFlash.classList.remove("is-active"), 1480);
-  } else {
-    rouletteOverlay.classList.add("is-open");
-    rouletteOverlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }
-
-  rouletteFab.classList.add("hidden");
+function openRuleta() {
+  drawWheel(ruletaAng, faseLuz);
+  syncRuletaUI();
+  setModal($("roulette-overlay"), true);
 }
 
-function cerrarRuleta() {
+function closeRuleta() {
   if (ruletaGirando) return;
-  rouletteOverlay.classList.remove("is-open");
-  rouletteOverlay.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-
-  if (ruletaDebeEstarActiva()) {
-    rouletteFab.classList.remove("hidden");
-  }
-}
-
-function formatearMinSeg(ms) {
-  const totalSeg = Math.max(0, Math.floor(ms / 1000));
-  const mins = Math.floor(totalSeg / 60);
-  const segs = totalSeg % 60;
-  return `${pad2(mins)}:${pad2(segs)}`;
-}
-
-function revisarTiempoRuleta() {
-  const enVentanaReal = ruletaEstaEnVentanaReal();
-  const activa = previewActivaEnPantalla || enVentanaReal;
-
-  if (PREVIEW_RULETA) {
-    previewToggleBar.classList.remove("hidden");
-    btnTogglePreview.textContent = previewActivaEnPantalla
-      ? "Quitar preview ruleta"
-      : "Ver preview ruleta";
-    roulettePreviewControls.classList.toggle("hidden", !previewActivaEnPantalla);
-  } else {
-    previewToggleBar.classList.add("hidden");
-    roulettePreviewControls.classList.add("hidden");
-  }
-
-  if (!activa) {
-    rouletteFab.classList.add("hidden");
-    if (rouletteOverlay.classList.contains("is-open")) {
-      rouletteOverlay.classList.remove("is-open");
-      rouletteOverlay.setAttribute("aria-hidden", "true");
-      document.body.style.overflow = "";
-      mostrarToast("La ruleta acaba de desaparecer.");
-    }
-    return;
-  }
-
-  if (enVentanaReal) {
-    const restante = RULETA_FIN - new Date();
-    const mmss = formatearMinSeg(restante);
-    rouletteTimerPill.textContent = `Se va en ${mmss}`;
-    rouletteFabLabel.textContent = `Ruleta · ${mmss}`;
-  } else {
-    rouletteTimerPill.textContent = "Preview · 4:40–5:40 PM";
-    rouletteFabLabel.textContent = "Abrir ruleta (preview)";
-  }
-
-  // Pequeño pulso lento de las lucecitas del marco cuando está abierta y quieta
-  if (!ruletaGirando && rouletteOverlay.classList.contains("is-open")) {
-    ruletaFaseLuz = (ruletaFaseLuz + 1) % 2;
-    dibujarRuleta(ruletaRotacion, ruletaFaseLuz);
-  }
-
-  if (!ruletaYaSpawneoAuto) {
-    ruletaYaSpawneoAuto = true;
-    abrirRuleta(enVentanaReal);
-  } else if (!rouletteOverlay.classList.contains("is-open")) {
-    rouletteFab.classList.remove("hidden");
-  }
+  setModal($("roulette-overlay"), false);
 }
 
 /* =====================================================================
-   LIBRO SECRETO Y RASPA Y GANA (HORA NICARAGUA UTC-6)
+   LIBRO SECRETO Y RASPA Y GANA
 ===================================================================== */
+let pagActual = 1, bookTimers = [], raspaInt = null, memCajas = {}, bookBusy = false;
+let skipTyping = null;
 
-function fechaDesbloqueoRaspa(fechaISO) {
-  return new Date(`${fechaISO}T18:00:00-06:00`);
+const unlockRaspaDate = (iso) => new Date(`${iso}T18:00:00-06:00`);
+const isRaspaOpen = (item) => MODO_PRUEBA || new Date() >= unlockRaspaDate(item.fecha);
+
+function clearBookTimers() {
+  bookTimers.forEach(clearTimeout);
+  bookTimers = [];
+  clearInterval(raspaInt);
+  raspaInt = null;
+  skipTyping = null;
 }
 
-function raspaEstaDesbloqueado(item) {
-  if (MODO_PRUEBA_TODO_ABIERTO) return true;
-  return new Date() >= fechaDesbloqueoRaspa(item.fecha);
-}
+const later = (fn, ms) => bookTimers.push(setTimeout(fn, ms));
 
-function obtenerRaspados() {
-  if (MODO_PRUEBA_TODO_ABIERTO) return [];
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_RASPA) || "[]");
-  } catch {
-    return [];
-  }
-}
+function typeText(el, text, speed, done) {
+  el.innerHTML = "";
+  const span = document.createElement("span");
+  const cur = document.createElement("span");
+  cur.className = "type-cursor";
+  el.append(span, cur);
 
-function marcarComoRaspado(fechaISO) {
-  if (MODO_PRUEBA_TODO_ABIERTO) return;
-  const lista = obtenerRaspados();
-  if (!lista.includes(fechaISO)) {
-    lista.push(fechaISO);
-    try {
-      localStorage.setItem(STORAGE_KEY_RASPA, JSON.stringify(lista));
-    } catch {}
-  }
-}
+  let i = 0, finished = false;
+  const finishNow = () => {
+    if (finished) return;
+    finished = true;
+    skipTyping = null;
+    span.textContent = text;
+    cur.remove();
+    done?.();
+  };
+  skipTyping = finishNow;
 
-function obtenerEstadoCajas() {
-  if (MODO_PRUEBA_TODO_ABIERTO) return memoriaPruebaCajas;
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_CAJAS) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-function guardarEstadoCajas(estado) {
-  if (MODO_PRUEBA_TODO_ABIERTO) {
-    memoriaPruebaCajas = estado;
-    return;
-  }
-  try {
-    localStorage.setItem(STORAGE_KEY_CAJAS, JSON.stringify(estado));
-  } catch {}
-}
-
-function mezclarArray(arr) {
-  const copia = [...arr];
-  for (let i = copia.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copia[i], copia[j]] = [copia[j], copia[i]];
-  }
-  return copia;
-}
-
-function limpiarTimersLibro() {
-  for (const id of libroTimers) {
-    clearTimeout(id);
-  }
-  libroTimers = [];
-  if (scratchCountdownInterval) {
-    clearInterval(scratchCountdownInterval);
-    scratchCountdownInterval = null;
-  }
-}
-
-function programarEnLibro(fn, delay) {
-  const id = setTimeout(fn, delay);
-  libroTimers.push(id);
-  return id;
-}
-
-function poblarIndiceLibro() {
-  pageJumpSelect.innerHTML = "";
-  const fijas = [
-    { num: 1, texto: "Pág. 1 · 21 de nov" },
-    { num: 2, texto: "Pág. 2 · 62 días" },
-    { num: 3, texto: "Pág. 3 · Primer mes" },
-    { num: 4, texto: "Pág. 4 · Sorpresa..." }
-  ];
-
-  for (const f of fijas) {
-    const opt = document.createElement("option");
-    opt.value = String(f.num);
-    opt.textContent = f.texto;
-    pageJumpSelect.appendChild(opt);
-  }
-
-  RASPA_Y_GANA.forEach((item, idx) => {
-    const numPag = 5 + idx;
-    const opt = document.createElement("option");
-    opt.value = String(numPag);
-    const desb = raspaEstaDesbloqueado(item);
-    opt.textContent = `Pág. ${numPag} · ${item.etiqueta}${desb ? "" : " (🔒)"}`;
-    pageJumpSelect.appendChild(opt);
-  });
-}
-
-function escribirTexto(elemento, texto, velocidadMs, onComplete) {
-  elemento.innerHTML = "";
-  const textoSpan = document.createElement("span");
-  const cursor = document.createElement("span");
-  cursor.className = "type-cursor";
-  elemento.appendChild(textoSpan);
-  elemento.appendChild(cursor);
-
-  let i = 0;
-  function paso() {
-    if (i < texto.length) {
-      const char = texto.charAt(i);
-      textoSpan.textContent += char;
-      i++;
-      const pausaExtra = char === "." || char === "?" || char === "," ? 130 : 0;
-      programarEnLibro(paso, velocidadMs + pausaExtra);
+  const tick = () => {
+    if (finished) return;
+    if (i < text.length) {
+      const ch = text[i++];
+      span.textContent += ch;
+      later(tick, speed + (".?,".includes(ch) ? 110 : 0));
     } else {
-      cursor.remove();
-      if (onComplete) onComplete();
+      finishNow();
     }
-  }
-  paso();
+  };
+  tick();
 }
 
-function crearCalendarioNoviembre() {
+function buildNovCal() {
   const wrap = document.createElement("div");
-  wrap.className = "nov-calendar-wrap";
-
-  const header = document.createElement("div");
-  header.className = "nov-cal-header";
-  header.textContent = "Noviembre";
-  wrap.appendChild(header);
-
-  const weekdays = document.createElement("div");
-  weekdays.className = "nov-cal-weekdays";
-  ["D", "L", "M", "M", "J", "V", "S"].forEach((d) => {
-    const s = document.createElement("span");
-    s.textContent = d;
-    weekdays.appendChild(s);
-  });
-  wrap.appendChild(weekdays);
-
-  const daysGrid = document.createElement("div");
-  daysGrid.className = "nov-cal-days";
-
-  for (let d = 1; d <= 30; d++) {
-    const cell = document.createElement("div");
-    cell.className = "nov-cal-day";
-
-    if (d === 21) {
-      cell.classList.add("day-21");
-      cell.innerHTML = `
-        <span class="day-21-num">21</span>
-        <svg class="day-21-ring" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M22 4 C31 4, 37 11, 36 21 C35 31, 27 37, 17 36 C8 35, 3 27, 4 17 C5 9, 13 4, 24 5" />
-        </svg>
-      `;
-    } else {
-      cell.textContent = d;
-    }
-    daysGrid.appendChild(cell);
-  }
-
-  wrap.appendChild(daysGrid);
+  wrap.className = "nov-cal";
+  wrap.innerHTML = `
+    <div class="nov-cal-head">Noviembre</div>
+    <div class="nov-week"><span>D</span><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span></div>
+    <div class="nov-days">${Array.from({ length: 30 }, (_, i) => {
+      const d = i + 1;
+      return d === 21
+        ? `<div class="nov-day d21"><span class="d21-n">21</span><svg viewBox="0 0 40 40" fill="none"><path d="M22 4C31 4 37 11 36 21 35 31 27 37 17 36 8 35 3 27 4 17 5 9 13 4 24 5"/></svg></div>`
+        : `<div class="nov-day">${d}</div>`;
+    }).join("")}</div>
+  `;
   return wrap;
 }
 
-function formatearCuentaRegresivaExacta(ms) {
-  const totalSeg = Math.max(0, Math.floor(ms / 1000));
-  const dias = Math.floor(totalSeg / 86400);
-  const horas = Math.floor((totalSeg % 86400) / 3600);
-  const mins = Math.floor((totalSeg % 3600) / 60);
-  const segs = totalSeg % 60;
-
-  if (dias > 0) {
-    return `${dias}d ${pad2(horas)}h ${pad2(mins)}m ${pad2(segs)}s`;
-  }
-  return `${pad2(horas)}h ${pad2(mins)}m ${pad2(segs)}s`;
+function fillBookIndex() {
+  const sel = $("page-jump-select");
+  const opts = [
+    [1, "Pág. 1 · 21 de nov"],
+    [2, "Pág. 2 · 62 días"],
+    [3, "Pág. 3 · Primer mes"],
+    [4, "Pág. 4 · Sorpresa..."],
+    ...RASPA_LISTA.map((item, i) => [5 + i, `Pág. ${5 + i} · ${item.etiqueta}${isRaspaOpen(item) ? "" : " (🔒)"}`])
+  ];
+  sel.innerHTML = opts.map(([v, t]) => `<option value="${v}">${t}</option>`).join("");
 }
 
-function inicializarCanvasRaspa(canvas, item, helperEl) {
+function initScratchCanvas(canvas, item, helper) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const stage = canvas.parentElement;
   if (!ctx || !stage) return;
 
-  const w = Math.max(stage.offsetWidth, 260);
-  const h = Math.max(stage.offsetHeight, 212);
+  const w = Math.max(stage.clientWidth, 260);
+  const h = Math.max(stage.clientHeight, 220);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
   canvas.width = Math.floor(w * dpr);
   canvas.height = Math.floor(h * dpr);
   ctx.scale(dpr, dpr);
 
-  const grad = ctx.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, "#c8a96e");
-  grad.addColorStop(0.35, "#e0c793");
-  grad.addColorStop(0.68, "#b79253");
-  grad.addColorStop(1, "#cfb178");
-  ctx.fillStyle = grad;
+  const g = ctx.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, "#bd9348");
+  g.addColorStop(0.26, "#f2da9e");
+  g.addColorStop(0.52, "#c69c50");
+  g.addColorStop(0.78, "#f8e5b4");
+  g.addColorStop(1, "#b1853b");
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  ctx.strokeStyle = "rgba(255, 248, 232, 0.22)";
+  ctx.strokeStyle = "rgba(255,252,240,.28)";
   ctx.lineWidth = 1;
-  for (let x = -h; x < w + h; x += 14) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x + h, h);
-    ctx.stroke();
+  for (let x = -h; x < w + h; x += 12) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + h, h); ctx.stroke();
   }
-
-  ctx.strokeStyle = "rgba(65, 36, 24, 0.34)";
-  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = "rgba(74,8,20,.36)";
   ctx.strokeRect(10, 10, w - 20, h - 20);
+  ctx.setLineDash([3, 4]);
+  ctx.strokeRect(15, 15, w - 30, h - 30);
   ctx.setLineDash([]);
 
-  ctx.fillStyle = "rgba(56, 32, 20, 0.85)";
-  ctx.font = '500 13px "IBM Plex Mono", monospace';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText("RASPA AQUÍ", w / 2, h / 2 - 10);
-
-  ctx.fillStyle = "rgba(56, 32, 20, 0.65)";
-  ctx.font = 'italic 18px "Cormorant Garamond", Georgia, serif';
+  ctx.fillStyle = "rgba(62,10,20,.88)";
+  ctx.font = '500 13px "IBM Plex Mono", monospace';
+  ctx.fillText("✦  RASPA AQUÍ  ✦", w / 2, h / 2 - 11);
+  ctx.fillStyle = "rgba(62,10,20,.72)";
+  ctx.font = 'italic 20px "Cormorant Garamond", Georgia, serif';
   ctx.fillText(item.etiqueta, w / 2, h / 2 + 16);
 
   ctx.globalCompositeOperation = "destination-out";
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.lineWidth = 38;
+  ctx.lineCap = ctx.lineJoin = "round";
+  ctx.lineWidth = 42;
 
-  let raspando = false;
-  let ultimoPunto = null;
-  let pasos = 0;
-  let yaRevelado = false;
-
-  function puntoEnCanvas(e) {
-    const rect = canvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * w,
-      y: ((e.clientY - rect.top) / rect.height) * h
-    };
-  }
-
-  function rasparHasta(pt) {
-    if (!ultimoPunto) {
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 19, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      ctx.beginPath();
-      ctx.moveTo(ultimoPunto.x, ultimoPunto.y);
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
-    }
-    ultimoPunto = pt;
-  }
-
-  function revisarProgreso() {
-    if (yaRevelado) return;
-    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    let borrados = 0;
-    let total = 0;
-    for (let i = 3; i < data.length; i += 64) {
-      total++;
-      if (data[i] < 40) borrados++;
-    }
-    if (total > 0 && borrados / total >= 0.36) {
-      yaRevelado = true;
-      canvas.classList.add("is-cleared");
-      marcarComoRaspado(item.fecha);
-      if (helperEl) {
-        helperEl.textContent =
-          item.formato === "cajas"
-            ? "Ahora toca uno de los tres cuadros"
-            : "Descubierto · guardado en tu libro";
+  let down = false, last = null, steps = 0, done = false;
+  const pt = (e) => {
+    const r = canvas.getBoundingClientRect();
+    return { x: ((e.clientX - r.left) / r.width) * w, y: ((e.clientY - r.top) / r.height) * h };
+  };
+  const scratch = (p) => {
+    ctx.beginPath();
+    if (!last) { ctx.arc(p.x, p.y, 21, 0, Math.PI * 2); ctx.fill(); }
+    else { ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+    last = p;
+  };
+  const check = () => {
+    if (done) return;
+    const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let clear = 0, tot = 0;
+    for (let i = 3; i < d.length; i += 64) { tot++; if (d[i] < 40) clear++; }
+    if (tot && clear / tot >= 0.34) {
+      done = true;
+      canvas.classList.add("cleared");
+      stage.classList.remove("has-foil");
+      stage.classList.add("revealed-burst");
+      emitDust(stage, w / 2, h / 2, 14);
+      if (!MODO_PRUEBA) {
+        const list = store.get(KEYS.raspa, []);
+        if (!list.includes(item.fecha)) { list.push(item.fecha); store.set(KEYS.raspa, list); }
       }
+      helper.textContent =
+        item.formato === "cajas"
+          ? "Ahora toca una de las tres tarjetas"
+          : "Descubierto · guardado en tu libro";
     }
-  }
+  };
 
   canvas.addEventListener("pointerdown", (e) => {
-    if (yaRevelado) return;
-    raspando = true;
+    if (done) return;
+    down = true;
     try { canvas.setPointerCapture(e.pointerId); } catch {}
-    ultimoPunto = null;
-    rasparHasta(puntoEnCanvas(e));
+    last = null;
+    const p = pt(e);
+    scratch(p);
+    emitDust(stage, p.x, p.y, 2);
   });
-
   canvas.addEventListener("pointermove", (e) => {
-    if (!raspando || yaRevelado) return;
-    rasparHasta(puntoEnCanvas(e));
-    pasos++;
-    if (pasos % 10 === 0) revisarProgreso();
+    if (!down || done) return;
+    const p = pt(e);
+    scratch(p);
+    if (++steps % 5 === 0) emitDust(stage, p.x, p.y, 1);
+    if (steps % 10 === 0) check();
   });
-
-  function terminarRaspa() {
-    if (!raspando) return;
-    raspando = false;
-    ultimoPunto = null;
-    revisarProgreso();
-  }
-
-  canvas.addEventListener("pointerup", terminarRaspa);
-  canvas.addEventListener("pointercancel", terminarRaspa);
+  const stop = () => { if (down) { down = false; last = null; check(); } };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
 }
 
-function construirContenidoRaspa(item, helperEl) {
-  const underneath = document.createElement("div");
-  underneath.className = "scratch-underneath";
+function buildRaspaReward(item, helper) {
+  const under = document.createElement("div");
+  under.className = "scratch-under";
 
   if (item.formato === "ticket") {
-    const ticket = document.createElement("div");
-    ticket.className = "vale-ticket";
-    ticket.innerHTML = `
-      <div class="vale-main">
-        <span class="vale-kicker">${item.kicker || "VALE OFICIAL"}</span>
-        <h5 class="vale-title">${item.titulo || "Vale especial"}</h5>
-        ${item.mensaje ? `<p class="vale-desc">${item.mensaje}</p>` : ""}
-        <span class="vale-footer-line">${item.pie || "Para Ana · Canjeable cuando quieras"}</span>
+    const idTicket = item.idTicket || item.fecha;
+    const usado = estaUsado(idTicket);
+
+    under.innerHTML = `
+      <div class="vale-ticket${usado ? " is-used" : ""}">
+        <span class="vale-sheen" aria-hidden="true"></span>
+        ${usado ? `<span class="vale-used-stamp">✓ Usado</span>` : ""}
+        <div class="vale-main">
+          <span class="vale-kicker">${item.kicker || "VALE OFICIAL"}</span>
+          <h5 class="vale-title">${item.titulo}</h5>
+          ${item.mensaje ? `<p class="vale-desc">${item.mensaje}</p>` : ""}
+          <span class="vale-foot">${item.pie || "Válido cuando quieras"}</span>
+        </div>
+        <div class="vale-stub">
+          <span class="vale-stub-badge" aria-hidden="true">${usado ? "✓" : "✦"}</span>
+          <span class="vale-stub-word">${usado ? "USADO" : (item.talon || "VÁLIDO")}</span>
+          <span class="vale-stub-num">${item.numero || "NO. 01"}</span>
+        </div>
       </div>
-      <div class="vale-stub">
-        <span class="vale-stub-word">${item.talon || "VÁLIDO"}</span>
-        <span class="vale-stub-num">${item.numero || "NO. 01"}</span>
-      </div>
-    `;
-    underneath.appendChild(ticket);
-    return underneath;
+      <div class="vale-actions">
+        <button class="glass-btn ${usado ? "glass-light" : "glass-wine"} mini-btn" type="button" ${usado ? "disabled" : ""}>
+          ${usado ? "✓ Ya usaste este vale" : "Usar vale"}
+        </button>
+      </div>`;
+
+    if (!usado) {
+      const btn = under.querySelector("button");
+      activarSeguroDosClics(btn, {
+        normal: "Usar vale",
+        confirmar: "¿Segura? Toca otra vez",
+        alConfirmar: () => {
+          marcarUsado(idTicket);
+          const stage = under.closest(".scratch-stage");
+          if (stage) emitDust(stage, stage.clientWidth / 2, stage.clientHeight / 2, 12);
+          showToast(`Vale usado: "${item.titulo}" · Tómale captura.`);
+          renderBookPage(pagActual);
+        }
+      });
+    }
+    return under;
   }
 
   if (item.formato === "cajas") {
-    const estadoGlobal = obtenerEstadoCajas();
-    if (!estadoGlobal[item.fecha] || !Array.isArray(estadoGlobal[item.fecha].orden)) {
-      estadoGlobal[item.fecha] = {
-        orden: mezclarArray(item.opciones || ["Carta virtual", "Elegir lo que quieras", "Tu antojo favorito"]),
-        elegida: null
-      };
-      guardarEstadoCajas(estadoGlobal);
+    const all = MODO_PRUEBA ? memCajas : store.get(KEYS.cajas, {});
+    if (!all[item.fecha]?.orden) {
+      all[item.fecha] = { orden: shuffle(item.opciones), elegida: null };
+      if (!MODO_PRUEBA) store.set(KEYS.cajas, all);
     }
-
-    const estadoDia = estadoGlobal[item.fecha];
+    const st = all[item.fecha];
     const wrap = document.createElement("div");
     wrap.className = "mystery-wrap";
+    wrap.innerHTML = `<p class="mystery-prompt"></p><div class="mystery-grid"></div><p class="mystery-res"></p>`;
+    const [prompt, grid, res] = wrap.children;
 
-    const prompt = document.createElement("p");
-    prompt.className = "mystery-prompt";
-    prompt.textContent =
-      estadoDia.elegida === null
-        ? (item.titulo || "Elige uno de los tres cuadros")
-        : "Esta fue tu elección:";
+    const alreadyPicked = st.elegida !== null;
+    prompt.textContent = alreadyPicked ? "Esta fue tu elección:" : item.titulo;
+    res.textContent = alreadyPicked ? `Ganaste: ${st.orden[st.elegida]}` : "Solo puedes abrir una";
 
-    const grid = document.createElement("div");
-    grid.className = "mystery-grid";
+    const boxes = [];
+    st.orden.forEach((label, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "mystery-box";
+      b.innerHTML = `
+        <span class="mbox-inner">
+          <span class="mbox-front">
+            <span class="mystery-q">?</span>
+            <span class="mystery-subq">ELEGIR</span>
+          </span>
+          <span class="mbox-back">
+            <span class="mystery-label">${label}</span>
+          </span>
+        </span>`;
 
-    const resultPill = document.createElement("p");
-    resultPill.className = "mystery-result-pill";
+      if (alreadyPicked) {
+        b.disabled = true;
+        b.classList.add("flipped");
+        if (idx !== st.elegida) b.classList.add("other");
+      } else {
+        b.onclick = () => {
+          if (st.elegida !== null) return;
+          st.elegida = idx;
+          if (!MODO_PRUEBA) store.set(KEYS.cajas, all);
 
-    function pintarCajas() {
-      grid.innerHTML = "";
-      const elegida = estadoDia.elegida;
+          boxes.forEach((el) => (el.disabled = true));
+          b.classList.add("flipped");
+          const stage = under.closest(".scratch-stage");
+          if (stage) emitDust(stage, stage.clientWidth / 2, stage.clientHeight / 2, 14);
 
-      estadoDia.orden.forEach((recompensa, idx) => {
-        const box = document.createElement("button");
-        box.type = "button";
-        box.className = "mystery-box";
+          prompt.textContent = "Esta fue tu elección:";
+          res.textContent = `Ganaste: ${label}`;
+          helper.textContent = "Recompensa guardada en tu libro";
 
-        if (elegida === null) {
-          box.innerHTML = `<span class="mystery-q">?</span>`;
-          box.addEventListener("click", () => {
-            estadoDia.elegida = idx;
-            estadoGlobal[item.fecha] = estadoDia;
-            guardarEstadoCajas(estadoGlobal);
-            prompt.textContent = "Esta fue tu elección:";
-            pintarCajas();
-            if (helperEl) helperEl.textContent = "Recompensa guardada en tu libro";
-          });
-        } else {
-          box.disabled = true;
-          if (idx === elegida) {
-            box.classList.add("is-chosen");
-            box.innerHTML = `<span class="mystery-reward-label">${recompensa}</span>`;
-          } else {
-            box.classList.add("is-other");
-            box.innerHTML = `<span class="mystery-reward-label">${recompensa}</span>`;
-          }
-        }
-
-        grid.appendChild(box);
-      });
-
-      resultPill.textContent =
-        elegida !== null ? `Ganaste: ${estadoDia.orden[elegida]}` : "Solo puedes abrir uno";
-    }
-
-    pintarCajas();
-    wrap.appendChild(prompt);
-    wrap.appendChild(grid);
-    wrap.appendChild(resultPill);
-    underneath.appendChild(wrap);
-    return underneath;
-  }
-
-  if (item.formato === "carta_virtual") {
-    const card = document.createElement("div");
-    card.className = "virtual-letter-badge";
-    card.innerHTML = `
-      <span class="virtual-letter-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="5" width="18" height="14" rx="1.5"/>
-          <path d="M4 6l8 6 8-6"/>
-        </svg>
-      </span>
-      <h5 class="virtual-letter-title">${item.titulo || "Carta Virtual"}</h5>
-      ${item.mensaje ? `<p class="virtual-letter-sub">${item.mensaje}</p>` : ""}
-    `;
-    underneath.appendChild(card);
-    return underneath;
-  }
-
-  const tieneContenido =
-    (item.titulo && item.titulo.trim()) || (item.mensaje && item.mensaje.trim());
-
-  underneath.innerHTML = `
-    <span class="scratch-prize-tag">${(item.tipo || "SORPRESA").toUpperCase()}</span>
-    <h5 class="scratch-prize-title">${tieneContenido ? (item.titulo || item.etiqueta) : `Sorpresa del ${item.etiqueta}`}</h5>
-    <p class="scratch-prize-text">${
-      tieneContenido
-        ? item.mensaje
-        : "Este raspa y gana acaba de abrirse, pero su sorpresa se está terminando de escribir. Vuelve en un ratito."
-    }</p>
-  `;
-
-  if (item.extraLink && item.extraLink.trim()) {
-    const link = document.createElement("a");
-    link.className = "scratch-prize-link";
-    link.href = item.extraLink;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = item.extraTexto || "Ver sorpresa";
-    underneath.appendChild(link);
-  }
-
-  return underneath;
-}
-
-function renderPaginaRaspa(indiceRaspa) {
-  const item = RASPA_Y_GANA[indiceRaspa];
-  const numeroRaspa = indiceRaspa + 1;
-  const desbloqueado = raspaEstaDesbloqueado(item);
-  const yaRaspado = obtenerRaspados().includes(item.fecha);
-
-  pageBookMark.textContent = `Raspa ${numeroRaspa} de ${RASPA_Y_GANA.length}`;
-
-  const wrap = document.createElement("div");
-  wrap.className = "scratch-page-wrap";
-
-  const eyebrow = document.createElement("p");
-  eyebrow.className = "scratch-eyebrow";
-  eyebrow.textContent =
-    item.fecha === "2026-12-21"
-      ? "Cuenta regresiva · Hoy cumplimos mes"
-      : `Camino al 21 de diciembre · Día ${numeroRaspa} de ${RASPA_Y_GANA.length}`;
-
-  const heading = document.createElement("h4");
-  heading.className = "scratch-date-heading";
-  heading.textContent = item.etiqueta;
-
-  const ticketFrame = document.createElement("div");
-  ticketFrame.className = "scratch-ticket-frame";
-
-  const helper = document.createElement("p");
-  helper.className = "scratch-helper-note";
-
-  wrap.appendChild(eyebrow);
-  wrap.appendChild(heading);
-  wrap.appendChild(ticketFrame);
-  wrap.appendChild(helper);
-  bookPageContent.appendChild(wrap);
-
-  if (!desbloqueado) {
-    const lockedPanel = document.createElement("div");
-    lockedPanel.className = "scratch-locked-panel";
-    lockedPanel.innerHTML = `
-      <span class="scratch-lock-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="5" y="11" width="14" height="10" rx="2"/>
-          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-        </svg>
-      </span>
-      <p class="scratch-lock-title">Todavía no puedes rasparlo</p>
-      <p id="scratch-cd-live" class="scratch-lock-countdown">--</p>
-    `;
-
-    lockedPanel.addEventListener("click", () => {
-      lockedPanel.classList.remove("is-shaking");
-      void lockedPanel.offsetWidth;
-      lockedPanel.classList.add("is-shaking");
-      mostrarToast("Aún sellado · Todavía no es momento de rasparlo.");
+          setTimeout(() => {
+            boxes.forEach((el, i) => {
+              if (i !== idx) el.classList.add("flipped", "other");
+            });
+          }, 340);
+        };
+      }
+      boxes.push(b);
+      grid.appendChild(b);
     });
 
-    ticketFrame.appendChild(lockedPanel);
+    under.appendChild(wrap);
+    return under;
+  }
+
+  if (item.formato === "carta_virtual" || item.formato === "carta_mano") {
+    under.innerHTML = `
+      <div class="vletter-card">
+        <span class="vletter-ribbon" aria-hidden="true"></span>
+        <span class="vletter-icon" aria-hidden="true">${SVG_ENVELOPE}</span>
+        <h5 class="vletter-title">${item.titulo}</h5>
+        ${item.mensaje ? `<p class="vletter-sub">${item.mensaje}</p>` : ""}
+        ${item.formato === "carta_mano" ? `<button class="glass-btn glass-wine mini-btn" type="button" style="margin-top:6px">Ver en Rewards →</button>` : ""}
+      </div>`;
+
+    if (item.formato === "carta_mano") {
+      under.querySelector("button").onclick = () => {
+        closeSecret();
+        setTimeout(() => abrirRewards(true), 240);
+      };
+    }
+    return under;
+  }
+
+  if (item.formato === "musica_rewards") {
+    under.innerHTML = `
+      <div class="music-raspa-card">
+        <span class="music-raspa-vinyl" aria-hidden="true">♪</span>
+        <span class="music-raspa-sub">REWARD ESPECIAL</span>
+        <h5 class="music-raspa-title">${item.titulo}</h5>
+        <p class="vletter-sub" style="color:rgba(251,243,232,.78)">${item.mensaje}</p>
+        <button class="glass-btn mini-btn" type="button" style="margin-top:4px">Ir a Rewards →</button>
+      </div>`;
+
+    under.querySelector("button").onclick = () => {
+      closeSecret();
+      setTimeout(() => abrirRewards(true), 240);
+    };
+    return under;
+  }
+
+  const has = item.titulo?.trim() || item.mensaje?.trim();
+  under.innerHTML = `
+    <span class="prize-tag">${(item.tipo || "SORPRESA").toUpperCase()}</span>
+    <h5 class="prize-title">${has ? (item.titulo || item.etiqueta) : `Sorpresa del ${item.etiqueta}`}</h5>
+    <p class="prize-text">${has ? item.mensaje : "Este raspa y gana acaba de abrirse, pero su sorpresa se está terminando de escribir. Vuelve en un ratito."}</p>
+  `;
+  if (item.extraLink?.trim()) {
+    const a = document.createElement("a");
+    a.className = "glass-btn glass-wine mini-btn";
+    a.href = item.extraLink;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.textContent = item.extraTexto || "Ver sorpresa";
+    under.appendChild(a);
+  }
+  return under;
+}
+
+function renderRaspaPage(idx) {
+  const item = RASPA_LISTA[idx];
+  const n = idx + 1;
+  $("page-book-mark").textContent = `Raspa ${n} de ${RASPA_LISTA.length}`;
+
+  const wrap = document.createElement("div");
+  wrap.className = "scratch-wrap";
+  wrap.innerHTML = `
+    <p class="scratch-eyebrow">${item.fecha === `${ANIO}-12-21` ? "Cuenta regresiva · Hoy cumplimos mes" : `Camino al 21 de diciembre · Día ${n} de ${RASPA_LISTA.length}`}</p>
+    <h4 class="scratch-heading">${item.etiqueta}</h4>
+    <div class="scratch-frame"></div>
+    <p class="scratch-helper"></p>
+  `;
+  const frame = wrap.querySelector(".scratch-frame");
+  const helper = wrap.querySelector(".scratch-helper");
+  $("book-page-content").appendChild(wrap);
+
+  if (!isRaspaOpen(item)) {
+    const locked = document.createElement("div");
+    locked.className = "scratch-locked";
+    locked.innerHTML = `
+      <span class="lock-circle" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+      <p class="lock-title">Todavía no puedes rasparlo</p>
+      <p class="lock-cd">--</p>
+    `;
+    locked.onclick = () => {
+      locked.classList.remove("shake");
+      void locked.offsetWidth;
+      locked.classList.add("shake");
+      showToast("Aún sellado · Todavía no es momento de rasparlo.");
+    };
+    frame.appendChild(locked);
     helper.textContent = "Paciencia... todavía falta un poquito";
 
-    const cdLive = lockedPanel.querySelector("#scratch-cd-live");
-    const actualizarCuentaRaspa = () => {
-      const restante = fechaDesbloqueoRaspa(item.fecha) - new Date();
-      if (restante <= 0) {
-        poblarIndiceLibro();
-        renderPaginaLibro(paginaActual);
-        return;
-      }
-      cdLive.textContent = formatearCuentaRegresivaExacta(restante);
+    const cd = locked.querySelector(".lock-cd");
+    const tick = () => {
+      const diff = unlockRaspaDate(item.fecha) - new Date();
+      if (diff <= 0) { fillBookIndex(); renderBookPage(pagActual); return; }
+      cd.textContent = fmtExact(diff);
     };
-
-    actualizarCuentaRaspa();
-    scratchCountdownInterval = setInterval(actualizarCuentaRaspa, 1000);
+    tick();
+    raspaInt = setInterval(tick, 1000);
     return;
   }
 
   const stage = document.createElement("div");
   stage.className = "scratch-stage";
+  stage.appendChild(buildRaspaReward(item, helper));
+  frame.appendChild(stage);
 
-  const underneath = construirContenidoRaspa(item, helper);
-  stage.appendChild(underneath);
-  ticketFrame.appendChild(stage);
-
-  if (yaRaspado) {
+  const raspados = MODO_PRUEBA ? [] : store.get(KEYS.raspa, []);
+  if (raspados.includes(item.fecha)) {
+    const cajas = MODO_PRUEBA ? memCajas : store.get(KEYS.cajas, {});
     helper.textContent =
-      item.formato === "cajas" && obtenerEstadoCajas()[item.fecha]?.elegida === null
-        ? "Toca uno de los tres cuadros"
+      item.formato === "cajas" && cajas[item.fecha]?.elegida === null
+        ? "Toca una de las tres tarjetas"
         : "Ya raspaste este día";
   } else {
-    const canvas = document.createElement("canvas");
-    canvas.className = "scratch-canvas";
-    canvas.setAttribute("aria-label", `Raspa aquí para descubrir el ${item.etiqueta}`);
-    stage.appendChild(canvas);
+    stage.classList.add("has-foil");
+    const cv = document.createElement("canvas");
+    cv.className = "scratch-canvas";
+    stage.appendChild(cv);
     helper.textContent = "Desliza el dedo o el cursor para raspar";
-
-    requestAnimationFrame(() => {
-      inicializarCanvasRaspa(canvas, item, helper);
-    });
+    requestAnimationFrame(() => requestAnimationFrame(() => initScratchCanvas(cv, item, helper)));
   }
 }
 
-function renderPaginaLibro(num) {
-  limpiarTimersLibro();
-  paginaActual = num;
+function renderBookPage(num) {
+  clearBookTimers();
+  pagActual = num;
+  $("page-number-label").textContent = `Página ${num} de ${TOTAL_PAGS}`;
+  $("page-jump-select").value = String(num);
+  $("btn-prev-page").disabled = num === 1;
+  $("btn-next-page").disabled = num === TOTAL_PAGS;
 
-  pageNumberLabel.textContent = `Página ${num} de ${TOTAL_PAGINAS_LIBRO}`;
-  pageJumpSelect.value = String(num);
-  btnPrevPage.disabled = num === 1;
-  btnNextPage.disabled = num === TOTAL_PAGINAS_LIBRO;
-
-  bookPageContent.innerHTML = "";
-
-  if (num <= 4) {
-    pageBookMark.textContent = "21 de noviembre";
-  }
+  const body = $("book-page-content");
+  body.innerHTML = "";
+  if (num <= 4) $("page-book-mark").textContent = "21 de noviembre";
 
   if (num === 1) {
-    const leadP = document.createElement("p");
-    leadP.className = "book-typed-text book-typed-lead";
+    const pA = Object.assign(document.createElement("p"), { className: "book-lead" });
+    const cal = buildNovCal();
+    const pB = Object.assign(document.createElement("p"), { className: "book-dedication" });
+    body.append(pA, cal, pB);
 
-    const calWrap = crearCalendarioNoviembre();
-
-    const dedP = document.createElement("p");
-    dedP.className = "book-typed-text book-typed-dedication";
-
-    bookPageContent.appendChild(leadP);
-    bookPageContent.appendChild(calWrap);
-    bookPageContent.appendChild(dedP);
-
-    escribirTexto(leadP, LIBRO_PAGINA_1_INICIO, 42, () => {
-      programarEnLibro(() => {
-        calWrap.classList.add("is-visible");
-
-        programarEnLibro(() => {
-          const day21 = calWrap.querySelector(".day-21");
-          if (day21) day21.classList.add("is-highlighted");
-
-          programarEnLibro(() => {
-            escribirTexto(dedP, LIBRO_PAGINA_1_FINAL, 32);
-          }, 520);
-        }, 420);
-      }, 240);
-    });
-  } else if (num === 2) {
-    const p2 = document.createElement("p");
-    p2.className = "book-typed-text";
-    bookPageContent.appendChild(p2);
-    escribirTexto(p2, LIBRO_PAGINA_2, 22);
-  } else if (num === 3) {
-    const p3 = document.createElement("p");
-    p3.className = "book-typed-text";
-    bookPageContent.appendChild(p3);
-    escribirTexto(p3, LIBRO_PAGINA_3, 22);
+    typeText(pA, TEXTOS_LIBRO.p1a, 36, () => later(() => {
+      cal.classList.add("on");
+      later(() => {
+        cal.querySelector(".d21")?.classList.add("lit");
+        later(() => typeText(pB, TEXTOS_LIBRO.p1b, 26), 440);
+      }, 340);
+    }, 180));
+  } else if (num === 2 || num === 3) {
+    const p = Object.assign(document.createElement("p"), { className: "book-text book-dropcap" });
+    body.appendChild(p);
+    typeText(p, num === 2 ? TEXTOS_LIBRO.p2 : TEXTOS_LIBRO.p3, 18);
   } else if (num === 4) {
-    const p4 = document.createElement("p");
-    p4.className = "book-typed-text book-teaser-page";
-    const hint = document.createElement("p");
-    hint.className = "book-teaser-hint";
-    hint.textContent = "pasa a la siguiente página →";
-
-    bookPageContent.appendChild(p4);
-    bookPageContent.appendChild(hint);
-
-    escribirTexto(p4, LIBRO_PAGINA_4, 38, () => {
-      programarEnLibro(() => {
-        hint.classList.add("is-visible");
-      }, 250);
-    });
+    const p = Object.assign(document.createElement("p"), { className: "book-teaser" });
+    const hint = Object.assign(document.createElement("p"), { className: "book-teaser-hint", textContent: "pasa a la siguiente página →" });
+    body.append(p, hint);
+    typeText(p, TEXTOS_LIBRO.p4, 32, () => later(() => hint.classList.add("on"), 220));
   } else {
-    renderPaginaRaspa(num - 5);
+    renderRaspaPage(num - 5);
   }
 }
 
-function irAPagina(destino) {
-  if (destino < 1 || destino > TOTAL_PAGINAS_LIBRO || destino === paginaActual) return;
-  const direccion = destino > paginaActual ? 1 : -1;
+$("book-page-content").addEventListener("click", (e) => {
+  if (e.target.closest("button, a, canvas, select")) return;
+  if (skipTyping) skipTyping();
+});
 
-  pageTurnLeaf.classList.remove("turning-next", "turning-prev");
-  void pageTurnLeaf.offsetWidth;
-  pageTurnLeaf.classList.add(direccion > 0 ? "turning-next" : "turning-prev");
-
-  programarEnLibro(() => {
-    renderPaginaLibro(destino);
-  }, 190);
-}
-
-function abrirSecreto() {
-  limpiarTimersLibro();
-  poblarIndiceLibro();
-
-  radiantFlash.classList.remove("is-active");
-  void radiantFlash.offsetWidth;
-  radiantFlash.classList.add("is-active");
-
-  setTimeout(() => {
-    bookOpenView.classList.add("hidden");
-    bookClosedView.classList.remove("hidden");
-    btnOpenBook.classList.remove("is-opening-cover");
-
-    secretOverlay.classList.add("is-open");
-    secretOverlay.setAttribute("aria-hidden", "false");
-    document.body.style.overflow = "hidden";
-  }, 480);
-
-  setTimeout(() => {
-    radiantFlash.classList.remove("is-active");
-  }, 1520);
-}
-
-function cerrarSecreto() {
-  limpiarTimersLibro();
-  secretOverlay.classList.remove("is-open");
-  secretOverlay.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
+function goPage(dest) {
+  if (dest < 1 || dest > TOTAL_PAGS || dest === pagActual) return;
+  const leaf = $("page-turn-leaf");
+  leaf.classList.remove("next", "prev");
+  void leaf.offsetWidth;
+  leaf.classList.add(dest > pagActual ? "next" : "prev");
+  later(() => renderBookPage(dest), 180);
 }
 
 /* =====================================================================
-   LÓGICA DEL CALENDARIO DE ADVIENTO (DICIEMBRE)
+   MODAL CUENTA REGRESIVA DE CARTA SELLADA + CALENDARIO
 ===================================================================== */
+let lockedInt = null;
+let letterSeqTimer = null;
+const prevLockClock = { d: null, h: null, m: null, s: null };
+const RING_CIRC = 264;
 
-function fechaDesbloqueoCarta(dia) {
-  return new Date(`${ANIO}-12-${pad2(dia)}T00:00:00-06:00`);
+function closeLockedModal() {
+  clearInterval(lockedInt);
+  lockedInt = null;
+  setModal($("locked-modal"), false);
 }
 
-function cartaEstaDesbloqueada(dia) {
-  if (MODO_PRUEBA_TODO_ABIERTO) return true;
-  return new Date() >= fechaDesbloqueoCarta(dia);
+function openLockedModal(dia) {
+  clearInterval(lockedInt);
+  Object.keys(prevLockClock).forEach((k) => (prevLockClock[k] = null));
+
+  $("locked-day-badge").textContent = pad(dia);
+  $("locked-title").textContent = `${dia} de diciembre`;
+  $("locked-subtitle").textContent =
+    dia === 1
+      ? "Muy pronto se rompe el primer sello de diciembre..."
+      : "Falta un poquito para poder romper este sello...";
+
+  const ring = $("locked-ring-progress");
+  ring.style.strokeDashoffset = String(RING_CIRC);
+
+  const tick = () => {
+    const diff = unlockCardDate(dia) - new Date();
+    if (diff <= 0) {
+      closeLockedModal();
+      renderCalendar(false);
+      openLetter(dia, document.querySelector(`.envelope[data-day="${dia}"]`));
+      return;
+    }
+
+    const s = Math.floor(diff / 1000);
+    setClockUnit("lk-days", "d", Math.floor(s / 86400), prevLockClock);
+    setClockUnit("lk-hours", "h", Math.floor((s % 86400) / 3600), prevLockClock);
+    setClockUnit("lk-mins", "m", Math.floor((s % 3600) / 60), prevLockClock);
+    setClockUnit("lk-secs", "s", s % 60, prevLockClock);
+
+    const pct = Math.max(0.08, Math.min(0.98, 1 - s / (31 * 86400)));
+    ring.style.strokeDashoffset = String(RING_CIRC * (1 - pct));
+  };
+
+  setModal($("locked-modal"), true);
+  requestAnimationFrame(tick);
+  lockedInt = setInterval(tick, 1000);
 }
 
-function obtenerAbiertas() {
-  if (MODO_PRUEBA_TODO_ABIERTO) return [];
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY_CARTAS) || "[]");
-  } catch {
-    return [];
+let sampleIdx = 0, dealt = false, lastOpenCount = -1, navBusy = false, openingCard = false;
+const prevClock = { d: null, h: null, m: null, s: null };
+
+const unlockCardDate = (d) => new Date(`${ANIO}-12-${pad(d)}T00:00:00-06:00`);
+const isCardOpen = (d) => MODO_PRUEBA || new Date() >= unlockCardDate(d);
+const countOpenCards = () => {
+  let c = 0;
+  for (let d = 1; d <= TOTAL_DIAS; d++) if (isCardOpen(d)) c++;
+  return c;
+};
+
+function setClockUnit(id, key, val, cache) {
+  const el = $(id);
+  const txt = pad(val);
+  if (cache[key] !== txt) {
+    el.textContent = txt;
+    if (cache[key] !== null) {
+      el.classList.remove("flip-tick");
+      void el.offsetWidth;
+      el.classList.add("flip-tick");
+    }
+    cache[key] = txt;
   }
 }
 
-function marcarComoAbierta(dia) {
-  if (MODO_PRUEBA_TODO_ABIERTO) return;
-  const abiertas = obtenerAbiertas();
-  if (!abiertas.includes(dia)) {
-    abiertas.push(dia);
-    try {
-      localStorage.setItem(STORAGE_KEY_CARTAS, JSON.stringify(abiertas));
-    } catch {}
-  }
-}
+function renderCalendar(animate = false) {
+  const grid = $("calendar-grid");
+  grid.innerHTML = "";
+  lastOpenCount = countOpenCards();
+  const opened = MODO_PRUEBA ? [] : store.get(KEYS.cartas, []);
 
-function formatearTiempoRestante(ms) {
-  const totalSeg = Math.max(0, Math.floor(ms / 1000));
-  const dias = Math.floor(totalSeg / 86400);
-  const horas = Math.floor((totalSeg % 86400) / 3600);
-  const mins = Math.floor((totalSeg % 3600) / 60);
-
-  if (dias > 0) return `${dias} ${dias === 1 ? "día" : "días"} y ${horas}h`;
-  if (horas > 0) return `${horas}h y ${mins} min`;
-  return `${Math.max(1, mins)} min`;
-}
-
-function renderIncognito(conAnimacion = false) {
-  const modo = INCOGNITO_MODOS[incognitoIndex % INCOGNITO_MODOS.length];
-  if (conAnimacion) {
-    incognitoWidget.classList.remove("is-flipping");
-    void incognitoWidget.offsetWidth;
-    incognitoWidget.classList.add("is-flipping");
-    setTimeout(() => {
-      incognitoTag.textContent = modo.etiqueta;
-      incognitoSvg.innerHTML = modo.svg;
-    }, 220);
-  } else {
-    incognitoTag.textContent = modo.etiqueta;
-    incognitoSvg.innerHTML = modo.svg;
-  }
-}
-
-function renderCalendario(animarReparto = false) {
-  calendarGrid.innerHTML = "";
-  const abiertas = obtenerAbiertas();
-
-  for (let dia = 1; dia <= TOTAL_DIAS; dia++) {
-    const desbloqueado = cartaEstaDesbloqueada(dia);
-    const yaAbierta = desbloqueado && abiertas.includes(dia);
-
+  for (let d = 1; d <= TOTAL_DIAS; d++) {
+    const open = isCardOpen(d);
+    const read = open && opened.includes(d);
     const card = document.createElement("button");
     card.type = "button";
-    card.className = "envelope-card";
+    card.dataset.day = String(d);
+    card.className = `envelope ${!open ? "locked" : read ? "unlocked opened" : "unlocked"}`;
+    card.style.setProperty("--tilt", `${(((d * 7) % 5) - 2) * 0.55}deg`);
+    card.style.setProperty("--env-bg", PAPELES[d % PAPELES.length]);
 
-    const angulo = (((dia * 7) % 5) - 2) * 0.52;
-    card.style.setProperty("--tilt", `${angulo}deg`);
-    card.style.setProperty("--env-bg", TONOS_PAPEL[dia % TONOS_PAPEL.length]);
-
-    if (animarReparto) {
-      card.classList.add("is-entering");
-      card.style.setProperty("--deal-delay", `${Math.min(dia * 0.028, 0.75)}s`);
+    if (animate) {
+      card.classList.add("enter");
+      card.style.setProperty("--delay", `${Math.min(d * 0.024, 0.68)}s`);
+      card.addEventListener("animationend", () => card.classList.remove("enter"), { once: true });
     }
-
-    if (!desbloqueado) {
-      card.classList.add("is-locked");
-    } else if (yaAbierta) {
-      card.classList.add("is-unlocked", "is-opened");
-    } else {
-      card.classList.add("is-unlocked");
-    }
-
-    const estadoTexto = !desbloqueado
-      ? "Sellada"
-      : yaAbierta
-        ? "Leída"
-        : "Abrir carta";
 
     card.innerHTML = `
-      <span class="envelope-pocket-inside" aria-hidden="true"></span>
-      <span class="envelope-letter-peek" aria-hidden="true">
-        <span></span>
-        <span></span>
-      </span>
-      <span class="envelope-front-body" aria-hidden="true"></span>
-      <span class="envelope-flap" aria-hidden="true"></span>
-      <span class="envelope-stamp" aria-hidden="true">${MINI_STAMPS[dia % MINI_STAMPS.length]}</span>
-      <span class="envelope-seal">${pad2(dia)}</span>
-      <span class="envelope-meta">
-        <span class="envelope-date-text">${pad2(dia)} Dic</span>
-        <span class="envelope-status">${estadoTexto}</span>
+      <span class="env-postmark" aria-hidden="true">DIC</span>
+      <span class="env-inside" aria-hidden="true"></span>
+      <span class="env-peek" aria-hidden="true"><span></span><span></span></span>
+      <span class="env-front" aria-hidden="true"></span>
+      <span class="env-flap" aria-hidden="true"></span>
+      <span class="env-stamp" aria-hidden="true">${STAMPS[d % STAMPS.length]}</span>
+      <span class="env-seal">${pad(d)}</span>
+      <span class="env-meta">
+        <span class="env-date">${pad(d)} Dic</span>
+        <span class="env-status">${!open ? "Sellada" : read ? "Leída" : "Abrir carta"}</span>
       </span>
     `;
 
-    card.addEventListener("click", () => {
-      if (!cartaEstaDesbloqueada(dia)) {
-        card.classList.remove("is-shaking");
+    card.onclick = () => {
+      card.classList.remove("enter");
+      if (!isCardOpen(d)) {
+        card.classList.remove("shake");
         void card.offsetWidth;
-        card.classList.add("is-shaking");
-        const restante = fechaDesbloqueoCarta(dia) - new Date();
-        mostrarToast(`Aún sellada · El ${dia} de diciembre se abre en ${formatearTiempoRestante(restante)}.`);
+        card.classList.add("shake");
+        openLockedModal(d);
         return;
       }
 
-      card.classList.add("is-opening");
+      if (openingCard) return;
+      openingCard = true;
+      card.classList.add("opening");
       setTimeout(() => {
-        abrirCarta(dia);
-        setTimeout(() => card.classList.remove("is-opening"), 300);
-      }, 360);
-    });
-
-    calendarGrid.appendChild(card);
+        openLetter(d, card);
+        setTimeout(() => {
+          card.classList.remove("opening");
+          openingCard = false;
+        }, 240);
+      }, 310);
+    };
+    grid.appendChild(card);
   }
 }
 
-function abrirCarta(dia) {
-  const data = CARTAS[dia] || {};
-  const tieneContenido =
-    (data.titulo && data.titulo.trim()) || (data.mensaje && data.mensaje.trim());
+function openLetter(d, cardEl) {
+  clearTimeout(letterSeqTimer);
+  const data = CARTAS_DIC[d] || {};
+  const bodyEl = $("modal-body");
+  const extra = $("modal-extra");
+  extra.innerHTML = "";
 
-  modalDate.textContent = `${pad2(dia)} DE DICIEMBRE, ${ANIO}`;
-  modalTag.textContent = (data.tipo || "CARTA").toUpperCase();
+  $("modal-date").textContent = `${pad(d)} DE DICIEMBRE, ${ANIO}`;
+  $("modal-tag").textContent = (data.tipo || "CARTA").toUpperCase();
 
-  if (tieneContenido) {
-    modalTitle.textContent = data.titulo || `Día ${dia}`;
-    modalBody.textContent = data.mensaje;
+  if (data.secuencia) {
+    const seq = data.secuencia;
+    const yaTieneMusica = getMusicaDesbloqueada().includes(seq.trackId);
+
+    $("modal-title").textContent = data.titulo || `Día ${d}`;
+    bodyEl.innerHTML = `
+      <div class="dec1-stage">
+        <p class="dec1-msg">“${seq.intro}”</p>
+        <div class="dec1-divider"></div>
+        <div class="dec1-prize-box">
+          <span class="dec1-prize-kicker">✦ RECOMPENSA DEL DÍA 01 ✦</span>
+          <p class="dec1-prize-text">${seq.premio}</p>
+          <button id="btn-claim-dec1-music" class="glass-btn glass-wine" type="button">
+            ${yaTieneMusica ? "▶ Escuchar música del 1 dic" : "Añadir música del día a la Dynamic Island ✦"}
+          </button>
+          <p class="dec1-prize-note">${seq.notaMano}</p>
+        </div>
+      </div>
+    `;
+
+    const div = bodyEl.querySelector(".dec1-divider");
+    const prizeBox = bodyEl.querySelector(".dec1-prize-box");
+    const musicBtn = bodyEl.querySelector("#btn-claim-dec1-music");
+
+    if (yaTieneMusica) {
+      musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
+    } else {
+      activarSeguroDosClics(musicBtn, {
+        normal: "Añadir música del día a la Dynamic Island ✦",
+        confirmar: "¿Añadir ahora? Toca otra vez",
+        alConfirmar: () => {
+          reclamarMusicaEnIsland(seq.trackId);
+          musicBtn.textContent = "▶ Escuchar música del 1 dic";
+          musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
+          emitDust(prizeBox, prizeBox.clientWidth / 2, prizeBox.clientHeight / 2, 14);
+        }
+      });
+    }
+
+    letterSeqTimer = setTimeout(() => {
+      div.classList.add("on");
+      prizeBox.classList.add("on");
+      emitDust(prizeBox, prizeBox.clientWidth / 2, 24, 12);
+    }, 1850);
   } else {
-    modalTitle.textContent = `Carta del ${dia} de diciembre`;
-    modalBody.textContent =
-      "Este sobre acaba de abrirse, pero su contenido todavía está terminando de escribirse. Vuelve en un ratito.";
-  }
+    const has = data.titulo?.trim() || data.mensaje?.trim();
+    $("modal-title").textContent = has ? (data.titulo || `Día ${d}`) : `Carta del ${d} de diciembre`;
+    bodyEl.textContent = has
+      ? data.mensaje
+      : "Este sobre acaba de abrirse, pero su contenido todavía está terminando de escribirse. Vuelve en un ratito.";
 
-  modalExtra.innerHTML = "";
-  if (data.extraLink && data.extraLink.trim()) {
-    const enlace = document.createElement("a");
-    enlace.href = data.extraLink;
-    enlace.target = "_blank";
-    enlace.rel = "noopener noreferrer";
-    enlace.textContent = data.extraTexto || "Ver sorpresa";
-    modalExtra.appendChild(enlace);
-  }
-
-  marcarComoAbierta(dia);
-  renderCalendario(false);
-
-  letterModal.classList.add("is-open");
-  letterModal.setAttribute("aria-hidden", "false");
-  document.body.style.overflow = "hidden";
-}
-
-function cerrarModal() {
-  letterModal.classList.remove("is-open");
-  letterModal.setAttribute("aria-hidden", "true");
-  document.body.style.overflow = "";
-}
-
-function actualizarContador() {
-  const ahora = new Date();
-  let proximoDia = null;
-
-  for (let d = 1; d <= TOTAL_DIAS; d++) {
-    if (fechaDesbloqueoCarta(d) > ahora) {
-      proximoDia = d;
-      break;
+    if (data.extraLink?.trim()) {
+      const a = document.createElement("a");
+      a.className = "glass-btn glass-wine";
+      a.href = data.extraLink;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = data.extraTexto || "Ver sorpresa";
+      extra.appendChild(a);
     }
   }
 
-  if (proximoDia === null) {
-    cdLabel.textContent = "Todas las cartas de diciembre están abiertas";
-    cdDays.textContent = "00";
-    cdHours.textContent = "00";
-    cdMins.textContent = "00";
-    cdSecs.textContent = "00";
+  if (!MODO_PRUEBA) {
+    const list = store.get(KEYS.cartas, []);
+    if (!list.includes(d)) { list.push(d); store.set(KEYS.cartas, list); }
+  }
+
+  if (cardEl) {
+    cardEl.classList.add("opened");
+    const st = cardEl.querySelector(".env-status");
+    if (st) st.textContent = "Leída";
+  }
+  setModal($("letter-modal"), true);
+}
+
+function updateCountdown() {
+  const now = new Date();
+  let next = null;
+  for (let d = 1; d <= TOTAL_DIAS; d++) {
+    if (unlockCardDate(d) > now) { next = d; break; }
+  }
+
+  const openNow = countOpenCards();
+  if (lastOpenCount !== -1 && openNow !== lastOpenCount) {
+    renderCalendar(false);
+  }
+
+  if (!next) {
+    $("countdown-label").textContent = "Todas las cartas de diciembre están abiertas";
+    setClockUnit("cd-days", "d", 0, prevClock);
+    setClockUnit("cd-hours", "h", 0, prevClock);
+    setClockUnit("cd-mins", "m", 0, prevClock);
+    setClockUnit("cd-secs", "s", 0, prevClock);
     return;
   }
 
-  const diff = fechaDesbloqueoCarta(proximoDia) - ahora;
-  const totalSeg = Math.max(0, Math.floor(diff / 1000));
+  const s = Math.max(0, Math.floor((unlockCardDate(next) - now) / 1000));
+  $("countdown-label").textContent = next === 1
+    ? "Para abrir la primera carta · 1 de diciembre"
+    : `Próxima carta (Día ${next}) disponible en`;
 
-  const dias = Math.floor(totalSeg / 86400);
-  const horas = Math.floor((totalSeg % 86400) / 3600);
-  const mins = Math.floor((totalSeg % 3600) / 60);
-  const segs = totalSeg % 60;
-
-  cdLabel.textContent =
-    proximoDia === 1
-      ? "Para abrir la primera carta · 1 de diciembre"
-      : `Próxima carta (Día ${proximoDia}) disponible en`;
-
-  cdDays.textContent = pad2(dias);
-  cdHours.textContent = pad2(horas);
-  cdMins.textContent = pad2(mins);
-  cdSecs.textContent = pad2(segs);
-
-  if (ultimoSegundo !== null && ultimoSegundo !== segs) {
-    cdSecs.classList.add("tick");
-    setTimeout(() => cdSecs.classList.remove("tick"), 180);
-  }
-  ultimoSegundo = segs;
-
-  if (totalSeg === 0) {
-    renderCalendario(false);
-  }
+  setClockUnit("cd-days", "d", Math.floor(s / 86400), prevClock);
+  setClockUnit("cd-hours", "h", Math.floor((s % 86400) / 3600), prevClock);
+  setClockUnit("cd-mins", "m", Math.floor((s % 3600) / 60), prevClock);
+  setClockUnit("cd-secs", "s", s % 60, prevClock);
 }
 
-/* =====================================================================
-   EVENTOS
-===================================================================== */
-btnEnter.addEventListener("click", () => {
-  btnEnter.classList.add("is-breaking");
+// --- Eventos generales ---
+$("btn-enter").onclick = () => {
+  if (navBusy) return;
+  navBusy = true;
+  $("btn-enter").classList.add("is-breaking");
   setTimeout(() => {
-    mainApp.classList.remove("hidden");
-    introScreen.classList.add("is-leaving");
-    if (!yaAnimadoEntrada) {
-      yaAnimadoEntrada = true;
-      renderCalendario(true);
-    }
+    $("main-app").classList.remove("hidden", "is-exiting");
+    $("intro-screen").classList.add("is-leaving");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    if (!dealt) { dealt = true; renderCalendar(true); }
+    setTimeout(() => {
+      $("btn-enter").classList.remove("is-breaking");
+      navBusy = false;
+    }, 420);
+  }, 190);
+};
+
+$("btn-back-intro").onclick = () => {
+  if (navBusy) return;
+  navBusy = true;
+  if ($("letter-modal").classList.contains("is-open")) setModal($("letter-modal"), false);
+  if ($("locked-modal").classList.contains("is-open")) closeLockedModal();
+  if ($("rewards-overlay").classList.contains("is-open")) setModal($("rewards-overlay"), false);
+  if ($("roulette-overlay").classList.contains("is-open")) closeRuleta();
+  $("main-app").classList.add("is-exiting");
+  $("intro-screen").classList.remove("is-leaving");
+  setTimeout(() => {
+    $("main-app").classList.add("hidden");
+    $("main-app").classList.remove("is-exiting");
+    window.scrollTo({ top: 0, behavior: "instant" });
+    navBusy = false;
+  }, 420);
+};
+
+$("btn-open-rewards").onclick = () => abrirRewards(true);
+$("btn-close-rewards").onclick = () => setModal($("rewards-overlay"), false);
+$("rewards-backdrop").onclick = () => setModal($("rewards-overlay"), false);
+
+$("btn-open-roulette").onclick = openRuleta;
+$("btn-spin-main").onclick = girarRuleta;
+$("btn-spin-center").onclick = girarRuleta;
+$("btn-close-roulette").onclick = closeRuleta;
+$("roulette-backdrop").onclick = closeRuleta;
+
+$("btn-keep-prize").onclick = () => {
+  if (!ruletaTemp) return;
+  const st = getRuletaState();
+  st.premioElegido = ruletaTemp;
+  saveRuletaState(st);
+  ruletaTemp = null;
+  syncRuletaUI();
+  showToast("Premio guardado · Ya es tuyo.");
+};
+$("btn-retry-spin").onclick = () => { ruletaTemp = null; syncRuletaUI(); girarRuleta(); };
+
+$("secret-trigger").onclick = () => {
+  if (bookBusy) return;
+  clearBookTimers();
+  fillBookIndex();
+  flashBright(() => {
+    $("book-open-view").classList.add("hidden");
+    $("book-closed-view").classList.remove("hidden");
+    $("btn-open-book").classList.remove("is-opening");
+    setModal($("secret-overlay"), true);
+  });
+};
+
+const closeSecret = () => { bookBusy = false; clearBookTimers(); setModal($("secret-overlay"), false); };
+$("btn-close-secret").onclick = closeSecret;
+$("secret-backdrop").onclick = closeSecret;
+
+$("btn-open-book").onclick = () => {
+  if (bookBusy) return;
+  bookBusy = true;
+  $("btn-open-book").classList.add("is-opening");
+  setTimeout(() => {
+    $("book-closed-view").classList.add("hidden");
+    $("book-open-view").classList.remove("hidden");
+    renderBookPage(1);
+    bookBusy = false;
+  }, 720);
+};
+
+$("btn-prev-page").onclick = () => goPage(pagActual - 1);
+$("btn-next-page").onclick = () => goPage(pagActual + 1);
+$("page-jump-select").onchange = (e) => goPage(Number(e.target.value));
+
+$("mystery-env-widget").onclick = () => {
+  const btn = $("mystery-env-widget");
+  sampleIdx = (sampleIdx + 1) % SAMPLE_LABELS.length;
+  btn.classList.remove("flip");
+  void btn.offsetWidth;
+  btn.classList.add("flip");
+  emitDust(btn, btn.offsetWidth / 2, btn.offsetHeight / 2, 8);
+  setTimeout(() => {
+    $("mystery-env-label").textContent = SAMPLE_LABELS[sampleIdx];
   }, 220);
-});
+};
 
-secretTrigger.addEventListener("click", abrirSecreto);
-btnCloseSecret.addEventListener("click", cerrarSecreto);
-secretBackdrop.addEventListener("click", cerrarSecreto);
-
-btnOpenBook.addEventListener("click", () => {
-  btnOpenBook.classList.add("is-opening-cover");
-  setTimeout(() => {
-    bookClosedView.classList.add("hidden");
-    bookOpenView.classList.remove("hidden");
-    renderPaginaLibro(1);
-  }, 440);
-});
-
-btnPrevPage.addEventListener("click", () => irAPagina(paginaActual - 1));
-btnNextPage.addEventListener("click", () => irAPagina(paginaActual + 1));
-pageJumpSelect.addEventListener("change", (e) => {
-  irAPagina(Number(e.target.value));
-});
-
-// Eventos Ruleta
-btnSpinMain.addEventListener("click", girarRuleta);
-btnSpinCenter.addEventListener("click", girarRuleta);
-btnCloseRoulette.addEventListener("click", cerrarRuleta);
-rouletteBackdrop.addEventListener("click", cerrarRuleta);
-rouletteFab.addEventListener("click", () => abrirRuleta(false));
-
-btnKeepPrize.addEventListener("click", () => {
-  if (!ruletaResultadoTemporal) return;
-  const estado = leerEstadoRuleta();
-  estado.premioElegido = ruletaResultadoTemporal;
-  guardarEstadoRuleta(estado);
-  ruletaResultadoTemporal = null;
-  actualizarUIRuleta();
-  mostrarToast("Premio guardado · Ya es tuyo.");
-});
-
-btnRetrySpin.addEventListener("click", () => {
-  ruletaResultadoTemporal = null;
-  actualizarUIRuleta();
-  girarRuleta();
-});
-
-// Eventos Preview Ruleta
-function alternarPreviewRuleta() {
-  if (ruletaGirando) return;
-  previewActivaEnPantalla = !previewActivaEnPantalla;
-
-  if (previewActivaEnPantalla) {
-    abrirRuleta(false);
-  } else {
-    rouletteOverlay.classList.remove("is-open");
-    rouletteOverlay.setAttribute("aria-hidden", "true");
-    document.body.style.overflow = "";
-    rouletteFab.classList.add("hidden");
-  }
-  revisarTiempoRuleta();
-}
-
-btnTogglePreview.addEventListener("click", alternarPreviewRuleta);
-btnHidePreviewFromModal.addEventListener("click", () => {
-  if (previewActivaEnPantalla) alternarPreviewRuleta();
-});
-
-btnResetPreviewRoulette.addEventListener("click", () => {
-  if (ruletaGirando) return;
-  estadoRuletaPreview = { intentosUsados: 0, premioElegido: null };
-  ruletaResultadoTemporal = null;
-  actualizarUIRuleta();
-});
-
-incognitoWidget.addEventListener("click", () => {
-  incognitoIndex = (incognitoIndex + 1) % INCOGNITO_MODOS.length;
-  renderIncognito(true);
-});
-
-btnCloseModal.addEventListener("click", cerrarModal);
-modalBackdrop.addEventListener("click", cerrarModal);
+$("btn-close-locked").onclick = closeLockedModal;
+$("locked-backdrop").onclick = closeLockedModal;
+$("btn-close-modal").onclick = () => { clearTimeout(letterSeqTimer); setModal($("letter-modal"), false); };
+$("modal-backdrop").onclick = () => { clearTimeout(letterSeqTimer); setModal($("letter-modal"), false); };
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    if (rouletteOverlay.classList.contains("is-open")) cerrarRuleta();
-    if (secretOverlay.classList.contains("is-open")) cerrarSecreto();
-    if (letterModal.classList.contains("is-open")) cerrarModal();
-  }
+  if (e.key !== "Escape") return;
+  if (island.classList.contains("is-expanded")) setIslandExpanded(false);
+  else if ($("roulette-overlay").classList.contains("is-open")) closeRuleta();
+  else if ($("rewards-overlay").classList.contains("is-open")) setModal($("rewards-overlay"), false);
+  else if ($("locked-modal").classList.contains("is-open")) closeLockedModal();
+  else if ($("secret-overlay").classList.contains("is-open")) closeSecret();
+  else if ($("letter-modal").classList.contains("is-open")) { clearTimeout(letterSeqTimer); setModal($("letter-modal"), false); }
 });
 
-/* Inicialización */
-poblarIndiceLibro();
-renderIncognito(false);
-renderCalendario(false);
-actualizarContador();
-dibujarRuleta(ruletaRotacion, ruletaFaseLuz);
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(() => dibujarRuleta(ruletaRotacion, ruletaFaseLuz));
-}
-revisarTiempoRuleta();
+// Inicio
+reconstruirPlaylist();
+loadTrack(0, false);
+renderRewards(false);
+fillBookIndex();
+renderCalendar(false);
+updateCountdown();
+drawWheel(ruletaAng, faseLuz);
+document.fonts?.ready.then(() => drawWheel(ruletaAng, faseLuz));
+
 setInterval(() => {
-  actualizarContador();
-  revisarTiempoRuleta();
+  updateCountdown();
+  if (!ruletaGirando && $("roulette-overlay").classList.contains("is-open")) {
+    faseLuz ^= 1;
+    drawWheel(ruletaAng, faseLuz);
+  }
 }, 1000);
