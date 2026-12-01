@@ -20,15 +20,15 @@ const PLAYLIST_BASE = [
 const MUSICA_DESBLOQUEABLE = {
   musica_30nov: {
     id: "musica_30nov",
-    titulo: "Música especial · 30 nov",
-    artista: "Canción del día",
-    archivo: "musica/especial-30nov.mp3"
+    titulo: "Risk It All",
+    artista: "Bruno Mars",
+    archivo: "Risk It All.mp3"
   },
   musica_1dic: {
     id: "musica_1dic",
-    titulo: "Música especial · 1 dic",
-    artista: "Primer diciembre juntos",
-    archivo: "musica/especial-1dic.mp3"
+    titulo: "Contigo",
+    artista: "Ataquemos",
+    archivo: "Contigo.mp3"
   }
 };
 
@@ -56,7 +56,7 @@ const REWARDS_LISTA = [
     fecha: "25 de noviembre",
     etiqueta: "CARTA VIRTUAL",
     nota: "Una primera carta, escrita especialmente para ti.",
-    link: "https://canva.link/p2ngwgs9nzjr9nt", // <-- Pega aquí tu link de Canva #2
+    link: "https://canva.link/p2ngwgs9nzjr9nt",
     desbloqueo: "2026-11-29T00:00:00-06:00"
   },
 
@@ -67,7 +67,7 @@ const REWARDS_LISTA = [
     fecha: "26 de noviembre",
     etiqueta: "CARTA VIRTUAL",
     nota: "Otra carta virtual guardada especialmente para ti.",
-    link: "https://canva.link/m4t29t5sr3gjeng", // <-- Pega aquí tu link de Canva #1
+    link: "https://canva.link/m4t29t5sr3gjeng",
     desbloqueo: "2026-11-26T18:00:00-06:00"
   },
 
@@ -105,15 +105,15 @@ const REWARDS_LISTA = [
     avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
     desbloqueo: "2026-11-29T00:00:00-06:00"
   },
-  
+
   {
     id: "musica_30nov",
     tipo: "musica",
     trackId: "musica_30nov",
-    titulo: "Música especial del día de hoy",
+    titulo: "Risk It All · Bruno Mars",
     fecha: "30 de noviembre",
     etiqueta: "MÚSICA DEL DÍA",
-    nota: "Reclámala para guardarla.",
+    nota: "Canción especial del 30 de noviembre. Reclámala para guardarla.",
     desbloqueo: "2026-11-30T18:00:00-06:00"
   },
   {
@@ -130,7 +130,7 @@ const REWARDS_LISTA = [
     id: "musica_1dic",
     tipo: "musica",
     trackId: "musica_1dic",
-    titulo: "Nueva música del día · 1 de dic",
+    titulo: "Contigo · Ataquemos",
     fecha: "1 de diciembre",
     etiqueta: "MÚSICA DEL DÍA",
     nota: "La canción especial de nuestro primer día de diciembre.",
@@ -151,7 +151,7 @@ const RULETA_PREMIOS = [
   { corto: "1ro de dic ✦",    completo: "Revelación del 1ro de diciembre",     dorado: true,  peso: 3.5  },
   { corto: "Regalo sorpresa", completo: "Regalo sorpresa",                     dorado: false, peso: 15.5 },
   { corto: "Cita sorpresa",   completo: "Una cita sorpresa planeada por mí",   dorado: false, peso: 15.5 },
-  { corto: "Ida al cine",     completo: "Una ida al cine (No sabia que mas agregar)",              dorado: false, peso: 15.5 }
+  { corto: "Ida al cine",     completo: "Una ida al cine (No sabia que mas agregar)", dorado: false, peso: 15.5 }
 ];
 
 /* =====================================================================
@@ -205,8 +205,8 @@ const RASPA_EXTRA = {
   },
   "2026-11-30": {
     formato: "musica_rewards",
-    titulo: "Música especial del día de hoy... (Rewards)",
-    mensaje: "Ve a tu apartado de Rewards para guardarla y añadirla a tu Dynamic Island."
+    titulo: "Risk It All · Bruno Mars (Rewards)",
+    mensaje: "Ve a tu apartado de Rewards para guardarla en tu reproductor."
   }
 };
 
@@ -219,7 +219,7 @@ const CARTAS_DIC = {
     tipo: "ESPECIAL",
     secuencia: {
       intro: "Primer diciembre juntos, me alegra saber que es contigo.",
-      premio: "El premio del día de hoy es... ¡1 carta a mano y una nueva música del día!",
+      premio: "El premio del día de hoy es... ¡1 carta a mano y la canción «Contigo»!",
       notaMano: "La carta a mano solo puedes reclamarla mientras sea un día que nos veamos.",
       trackId: "musica_1dic"
     }
@@ -570,7 +570,6 @@ function renderRewards(conAnimacionMusica = false) {
     slot.className = "rw-slot";
 
     if (rw.tipo === "ticket") {
-      // Mismo ticket troquelado del libro + botón con seguro de 2 clics
       const usado = estaUsado(rw.id);
       slot.innerHTML = `
         <div class="vale-ticket${usado ? " is-used" : ""}">
@@ -613,7 +612,6 @@ function renderRewards(conAnimacionMusica = false) {
         });
       }
     } else if (rw.tipo === "carta_mano") {
-      // Mismo diseño lacrado de invitación + aviso + seguro de 2 clics
       const usado = estaUsado(rw.id);
       slot.innerHTML = `
         <div class="vletter-card${usado ? " is-used" : ""}">
@@ -668,7 +666,6 @@ function renderRewards(conAnimacionMusica = false) {
         };
       }
     } else if (rw.tipo === "musica") {
-      // Mismo diseño oscuro con vinilo giratorio + animación de guardado + seguro de 2 clics
       const reclamada = musicDesb.includes(rw.trackId);
       const debeAnimar = conAnimacionMusica && !reclamada && !animados.includes(rw.id);
       if (debeAnimar) {
@@ -713,7 +710,6 @@ function renderRewards(conAnimacionMusica = false) {
         setTimeout(() => emitDust(slot, slot.clientWidth / 2, 56, 14), 280);
       }
     } else {
-      // Cartas Virtuales (#1 y #2) con el mismo estilo lacrado de recompensa
       const hasLink = Boolean(rw.link && rw.link.trim());
       slot.innerHTML = `
         <div class="vletter-card">
@@ -1678,7 +1674,7 @@ function openLetter(d, cardEl) {
           <span class="dec1-prize-kicker">✦ RECOMPENSA DEL DÍA 01 ✦</span>
           <p class="dec1-prize-text">${seq.premio}</p>
           <button id="btn-claim-dec1-music" class="glass-btn glass-wine" type="button">
-            ${yaTieneMusica ? "▶ Escuchar música del 1 dic" : "Añadir música del día a la Dynamic Island ✦"}
+            ${yaTieneMusica ? "▶ Escuchar «Contigo»" : "Añadir «Contigo» a la Dynamic Island ✦"}
           </button>
           <p class="dec1-prize-note">${seq.notaMano}</p>
         </div>
@@ -1693,11 +1689,11 @@ function openLetter(d, cardEl) {
       musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
     } else {
       activarSeguroDosClics(musicBtn, {
-        normal: "Añadir música del día a la Dynamic Island ✦",
+        normal: "Añadir «Contigo» a la Dynamic Island ✦",
         confirmar: "¿Añadir ahora? Toca otra vez",
         alConfirmar: () => {
           reclamarMusicaEnIsland(seq.trackId);
-          musicBtn.textContent = "▶ Escuchar música del 1 dic";
+          musicBtn.textContent = "▶ Escuchar «Contigo»";
           musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
           emitDust(prizeBox, prizeBox.clientWidth / 2, prizeBox.clientHeight / 2, 14);
         }
