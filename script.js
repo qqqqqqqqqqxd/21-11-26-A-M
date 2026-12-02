@@ -1,9 +1,32 @@
-// Ponlo en `true` si quieres probar hoy mismo el 30 nov y el 1 dic;
+// Ponlo en `true` si quieres probar hoy mismo todos los días y raspa y gana;
 // vuelve a dejarlo en `false` antes de subirlo a GitHub.
 const MODO_PRUEBA = false;
 
 const ANIO = 2026;
 const TOTAL_DIAS = 31;
+
+/* =====================================================================
+   PORTADAS DE CANCIONES (SVG ARTÍSTICO AUTOMÁTICO O IMAGEN REAL)
+   Si quieres usar tu propia foto, cambia `portada` por el nombre del
+   archivo en tu carpeta (ej: portada: "contigo.jpg").
+===================================================================== */
+function crearPortadaSVG(c1, c2, c3, simbolo, sub) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+    <defs>
+      <radialGradient id="g" cx="30%" cy="25%" r="85%">
+        <stop offset="0%" stop-color="${c1}"/>
+        <stop offset="55%" stop-color="${c2}"/>
+        <stop offset="100%" stop-color="${c3}"/>
+      </radialGradient>
+    </defs>
+    <rect width="200" height="200" fill="url(#g)"/>
+    <circle cx="100" cy="100" r="76" fill="none" stroke="rgba(246,222,158,0.3)" stroke-width="1"/>
+    <circle cx="100" cy="100" r="54" fill="none" stroke="rgba(246,222,158,0.18)" stroke-width="1" stroke-dasharray="3 4"/>
+    <text x="100" y="106" text-anchor="middle" fill="#f6de9e" font-family="Georgia, serif" font-size="44">${simbolo}</text>
+    <text x="100" y="158" text-anchor="middle" fill="rgba(251,243,232,0.75)" font-family="monospace" font-size="11" letter-spacing="3">${sub}</text>
+  </svg>`;
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
 
 /* =====================================================================
    1. PLAYLIST INICIAL + CANCIONES DESBLOQUEABLES (DYNAMIC ISLAND)
@@ -13,7 +36,9 @@ const PLAYLIST_BASE = [
     id: "neo_roneo",
     titulo: "neo roneo",
     artista: "rusowsky & LATIN MAFIA",
-    archivo: "neo roneo ft. LATIN MAFIA.mp3"
+    archivo: "neo roneo ft. LATIN MAFIA.mp3",
+    acento: "#ba2d45",
+    portada: "neo.jpg"
   }
 ];
 
@@ -22,18 +47,31 @@ const MUSICA_DESBLOQUEABLE = {
     id: "musica_30nov",
     titulo: "Risk It All",
     artista: "Bruno Mars",
-    archivo: "Risk It All.mp3"
+    archivo: "Risk It All.mp3",
+    acento: "#d49b38",
+    portada: "risk.jpg"
   },
   musica_1dic: {
     id: "musica_1dic",
     titulo: "Contigo",
     artista: "Ataquemos",
-    archivo: "Contigo.mp3"
+    archivo: "Contigo.mp3",
+    acento: "#c9324e",
+    portada: "contigo.jpg"
+  },
+  // <-- EDITA AQUÍ LA NUEVA CANCIÓN DEL 1 DE DICIEMBRE (LIBRO)
+  musica_libro_1dic: {
+    id: "musica_libro_1dic",
+    titulo: "Yoko", // <-- Título real
+    artista: "Álvaro Díaz",                 // <-- Artista real
+    archivo: "yoko.mp3",        // <-- Nombre exacto del .mp3
+    acento: "#d14772",
+    portada: "yoko.jpg"
   }
 };
 
 /* =====================================================================
-   2. REWARDS · TICKETS, CARTAS VIRTUALES (CANVA), CARTAS A MANO Y MÚSICA
+   2. CAJITA DE REGALOS (SIN SPOILERS: usa `requiereCarta` o `requiereRaspa`)
 ===================================================================== */
 const REWARDS_LISTA = [
   {
@@ -48,7 +86,6 @@ const REWARDS_LISTA = [
     pie: "Canjeable cuando tú quieras · Sin vencimiento",
     desbloqueo: "2026-11-24T18:00:00-06:00"
   },
-
   {
     id: "canva_25nov",
     tipo: "canva",
@@ -57,9 +94,8 @@ const REWARDS_LISTA = [
     etiqueta: "CARTA VIRTUAL",
     nota: "Una primera carta, escrita especialmente para ti.",
     link: "https://canva.link/p2ngwgs9nzjr9nt",
-    desbloqueo: "2026-11-29T00:00:00-06:00"
+    desbloqueo: "2026-11-25T18:00:00-06:00"
   },
-
   {
     id: "canva_26nov",
     tipo: "canva",
@@ -70,7 +106,6 @@ const REWARDS_LISTA = [
     link: "https://canva.link/m4t29t5sr3gjeng",
     desbloqueo: "2026-11-26T18:00:00-06:00"
   },
-
   {
     id: "vale_27nov",
     tipo: "ticket",
@@ -105,7 +140,6 @@ const REWARDS_LISTA = [
     avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
     desbloqueo: "2026-11-29T00:00:00-06:00"
   },
-
   {
     id: "musica_30nov",
     tipo: "musica",
@@ -116,6 +150,8 @@ const REWARDS_LISTA = [
     nota: "Canción especial del 30 de noviembre. Reclámala para guardarla.",
     desbloqueo: "2026-11-30T18:00:00-06:00"
   },
+
+  /* --- 1 DE DICIEMBRE --- */
   {
     id: "carta_mano_1dic",
     tipo: "carta_mano",
@@ -124,7 +160,8 @@ const REWARDS_LISTA = [
     etiqueta: "ADVIENTO · DÍA 01",
     nota: "Parte del premio de nuestro primer diciembre juntos.",
     avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
-    desbloqueo: "2026-12-01T00:00:00-06:00"
+    desbloqueo: "2026-12-01T00:00:00-06:00",
+    requiereCarta: 1
   },
   {
     id: "musica_1dic",
@@ -134,7 +171,67 @@ const REWARDS_LISTA = [
     fecha: "1 de diciembre",
     etiqueta: "MÚSICA DEL DÍA",
     nota: "La canción especial de nuestro primer día de diciembre.",
-    desbloqueo: "2026-12-01T00:00:00-06:00"
+    desbloqueo: "2026-12-01T00:00:00-06:00",
+    requiereCarta: 1
+  },
+  {
+    id: "musica_libro_1dic",
+    tipo: "musica",
+    trackId: "musica_libro_1dic",
+    titulo: "Nueva canción · 1 de diciembre",
+    fecha: "1 de diciembre · Libro",
+    etiqueta: "MÚSICA DEL LIBRO",
+    nota: "Canción secreta desbloqueada en el libro del 1 de diciembre.",
+    desbloqueo: "2026-12-01T18:00:00-06:00",
+    requiereRaspa: "2026-12-01"
+  },
+
+  /* --- 2 DE DICIEMBRE --- */
+  {
+    id: "carta_mano_2dic",
+    tipo: "carta_mano",
+    titulo: "Carta hecha a mano · 2 de diciembre",
+    fecha: "2 de diciembre",
+    etiqueta: "ADVIENTO · DÍA 02",
+    nota: "Guardada en tu Cajita de regalos desde el sobre del 2 de diciembre.",
+    avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
+    desbloqueo: "2026-12-02T00:00:00-06:00",
+    requiereCarta: 2
+  },
+  {
+    id: "canva_2dic",
+    tipo: "canva",
+    titulo: "Carta Virtual · 2 de diciembre",
+    fecha: "2 de diciembre · Libro",
+    etiqueta: "CARTA VIRTUAL",
+    nota: "Una carta virtual escondida en el libro para ti.",
+    link: "", // <-- PEGA AQUÍ EL LINK DE CANVA DEL 2 DE DICIEMBRE
+    desbloqueo: "2026-12-02T18:00:00-06:00",
+    requiereRaspa: "2026-12-02"
+  },
+
+  /* --- 3 DE DICIEMBRE --- */
+  {
+    id: "carta_mano_3dic",
+    tipo: "carta_mano",
+    titulo: "Carta hecha a mano · 3 de diciembre",
+    fecha: "3 de diciembre",
+    etiqueta: "ADVIENTO · DÍA 03",
+    nota: "Guardada en tu Cajita de regalos desde el sobre del 3 de diciembre.",
+    avisoReclamo: "Solo puedes reclamarla mientras sea un día que nos veamos.",
+    desbloqueo: "2026-12-03T00:00:00-06:00",
+    requiereCarta: 3
+  },
+  {
+    id: "canva_3dic",
+    tipo: "canva",
+    titulo: "Carta Virtual Extensa",
+    fecha: "3 de diciembre · Libro",
+    etiqueta: "CARTA VIRTUAL EXTENSA",
+    nota: "Una carta virtual más larga, escrita con calma especialmente para ti.",
+    link: "", // <-- PEGA AQUÍ EL LINK DE CANVA DEL 3 DE DICIEMBRE
+    desbloqueo: "2026-12-03T18:00:00-06:00",
+    requiereRaspa: "2026-12-03"
   }
 ];
 
@@ -160,6 +257,7 @@ const RULETA_PREMIOS = [
 const RASPA_EXTRA = {
   "2026-11-24": {
     idTicket: "vale_24nov",
+    rewardId: "vale_24nov",
     formato: "ticket",
     kicker: "VALE OFICIAL · PARA ANA",
     titulo: "Sí a todo lo que digas",
@@ -174,39 +272,64 @@ const RASPA_EXTRA = {
     opciones: ["Carta virtual", "Elegir lo que quieras", "Tu antojo favorito"]
   },
   "2026-11-26": {
+    rewardId: "canva_26nov",
     formato: "carta_virtual",
     titulo: "Carta Virtual",
     mensaje: "Una carta escrita especialmente para ti."
   },
   "2026-11-27": {
     idTicket: "vale_27nov",
+    rewardId: "vale_27nov",
     formato: "ticket",
     kicker: "VALE DULCE · PARA ANA",
     titulo: "El chocolate que tú quieras, cuando quieras",
     mensaje: "Válido por el chocolate que más se te antoje, en el momento en que tú digas.",
-    pie: "Disponible aquí y en Rewards · Sin vencimiento",
+    pie: "Disponible aquí y en tu Cajita de regalos · Sin vencimiento",
     talon: "VÁLIDO",
     numero: "NO. 02"
   },
   "2026-11-28": {
     idTicket: "vale_28nov",
+    rewardId: "vale_28nov",
     formato: "ticket",
     kicker: "VALE ESPECIAL · PARA ANA",
     titulo: "El antojo que tú quieras",
     mensaje: "Válido por cualquier antojo que se te ocurra, sin excusas.",
-    pie: "Disponible aquí y en Rewards · Sin vencimiento",
+    pie: "Disponible aquí y en tu Cajita de regalos · Sin vencimiento",
     talon: "VÁLIDO",
     numero: "NO. 03"
   },
   "2026-11-29": {
+    rewardId: "carta_mano_29nov",
     formato: "carta_mano",
     titulo: "Carta hecha a mano",
-    mensaje: "La dejé guardada en tu apartado de Rewards para cuando nos veamos."
+    mensaje: "La dejé guardada en tu Cajita de regalos para cuando nos veamos."
   },
   "2026-11-30": {
+    rewardId: "musica_30nov",
+    trackId: "musica_30nov",
     formato: "musica_rewards",
-    titulo: "Risk It All · Bruno Mars (Rewards)",
-    mensaje: "Ve a tu apartado de Rewards para guardarla en tu reproductor."
+    titulo: "Risk It All · Bruno Mars",
+    mensaje: "Guardada en tu Cajita de regalos para añadirla a tu reproductor."
+  },
+  "2026-12-01": {
+    rewardId: "musica_libro_1dic",
+    trackId: "musica_libro_1dic",
+    formato: "musica_rewards",
+    titulo: "Nueva canción desbloqueada",
+    mensaje: "Guardada en tu Cajita de regalos para añadirla a tu Dynamic Island."
+  },
+  "2026-12-02": {
+    rewardId: "canva_2dic",
+    formato: "carta_virtual",
+    titulo: "Carta Virtual",
+    mensaje: "Una carta virtual escrita especialmente para ti. Guardada en tu Cajita de regalos."
+  },
+  "2026-12-03": {
+    rewardId: "canva_3dic",
+    formato: "carta_virtual",
+    titulo: "Carta Virtual Extensa",
+    mensaje: "Una carta virtual más larga, llena de todo lo que siento por ti. Guardada en tu Cajita de regalos."
   }
 };
 
@@ -221,7 +344,31 @@ const CARTAS_DIC = {
       intro: "Primer diciembre juntos, me alegra saber que es contigo.",
       premio: "El premio del día de hoy es... ¡1 carta a mano y la canción «Contigo»!",
       notaMano: "La carta a mano solo puedes reclamarla mientras sea un día que nos veamos.",
-      trackId: "musica_1dic"
+      trackId: "musica_1dic",
+      rewardId: "carta_mano_1dic",
+      rewardLabel: "Carta a mano · Día 01"
+    }
+  },
+  2: {
+    titulo: "2 de diciembre",
+    tipo: "CARTA A MANO",
+    secuencia: {
+      intro: "Segundo día de diciembre y sigo agradeciendo cada momento que compartimos.",
+      premio: "El detalle de hoy es una carta hecha a mano, escrita especialmente para ti.",
+      notaMano: "Ya quedó guardada en tu Cajita de regalos; puedes reclamarla cuando nos veamos.",
+      rewardId: "carta_mano_2dic",
+      rewardLabel: "Carta a mano · Día 02"
+    }
+  },
+  3: {
+    titulo: "3 de diciembre",
+    tipo: "CARTA A MANO",
+    secuencia: {
+      intro: "Un día más de diciembre pensando en ti y en lo bonito que es tenerte.",
+      premio: "Hoy también te toca una carta hecha a mano, hecha con todo mi cariño.",
+      notaMano: "Ya quedó guardada en tu Cajita de regalos; puedes reclamarla cuando nos veamos.",
+      rewardId: "carta_mano_3dic",
+      rewardLabel: "Carta a mano · Día 03"
     }
   }
 };
@@ -239,6 +386,386 @@ const TEXTOS_LIBRO = {
 const $ = (id) => document.getElementById(id);
 const pad = (n) => String(n).padStart(2, "0");
 
+/* =====================================================================
+   AUTO-INYECCIÓN DE ESTILOS (240Hz GPU + LIQUID GLASS + DYNAMIC REMAKE)
+   Permite actualizar SOLO script.js sin tener que editar HTML ni CSS.
+===================================================================== */
+(function inyectarEstilosYDomRemake() {
+  if (!$("js-upgrade-styles")) {
+    const st = document.createElement("style");
+    st.id = "js-upgrade-styles";
+    st.textContent = `
+      /* 240Hz GPU: anula el costo de repintado en scroll */
+      body { background-attachment: scroll !important; }
+      .flora { filter: none !important; }
+      .radiant-core { box-shadow: none !important; will-change: transform, opacity; }
+      .radiant-rays { will-change: transform, opacity; }
+      .petals span, .envelope, .glass-btn, .cover-folio, .rewards-sheet, .roulette-card, .letter-sheet, .locked-card {
+        will-change: transform;
+      }
+
+      /* Fixes visuales y móvil */
+      .dec1-stage { white-space: normal !important; }
+      .rw-slot, .dec1-prize-box { position: relative !important; }
+      .rewards-sheet, .roulette-card, .letter-sheet, .page-content, .di-tracklist { overscroll-behavior: contain; }
+      .page-content { justify-content: flex-start !important; }
+      .page-content > :first-child { margin-top: auto; }
+      .page-content > :last-child  { margin-bottom: auto; }
+      @media (max-width: 600px) {
+        .fixed-close { top: 68px !important; right: 14px !important; }
+      }
+
+      /* Liquid Glass especular en superficies */
+      .liquid-surface { --mx: 50%; --my: 0%; position: relative; }
+      .liquid-surface::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(260px circle at var(--mx) var(--my), rgba(255, 250, 238, 0.16), transparent 70%);
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .liquid-surface:hover::after { opacity: 1; }
+
+      /* Animación voladora hacia Cajita de regalos */
+      .gift-flyer {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 320;
+        pointer-events: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: linear-gradient(150deg, rgba(92, 16, 33, 0.94), rgba(34, 5, 12, 0.96));
+        backdrop-filter: blur(20px) saturate(190%);
+        -webkit-backdrop-filter: blur(20px) saturate(190%);
+        border: 1px solid var(--gold-hi);
+        color: #fffaf0;
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        letter-spacing: 0.06em;
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        will-change: transform, opacity;
+      }
+      .gift-flyer-icon { color: var(--gold-hi); font-size: 0.9rem; }
+      .giftbox-badge {
+        display: inline-grid;
+        place-items: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: linear-gradient(145deg, #fff2c4, #d69f3c);
+        color: #2b1206;
+        font-family: var(--mono);
+        font-size: 0.6rem;
+        font-weight: 600;
+        line-height: 1;
+      }
+      #btn-open-rewards.gift-catch {
+        border-color: var(--gold-hi) !important;
+        animation: giftCatch 0.65s var(--spring);
+      }
+      @keyframes giftCatch {
+        0%   { transform: scale(1); }
+        38%  { transform: scale(1.16); }
+        70%  { transform: scale(0.96); }
+        100% { transform: scale(1); }
+      }
+
+      /* Resalte al llegar a Cajita de regalos + estado vacío */
+      .rw-slot.is-newly-saved { animation: giftCardArrive 0.78s var(--spring) both; }
+      .rw-slot.is-newly-saved .vale-ticket,
+      .rw-slot.is-newly-saved .vletter-card,
+      .rw-slot.is-newly-saved .music-raspa-card {
+        border-color: var(--gold-hi) !important;
+        box-shadow: 0 0 0 2px rgba(246, 222, 158, 0.48), 0 22px 44px rgba(0, 0, 0, 0.52) !important;
+      }
+      @keyframes giftCardArrive {
+        0%   { opacity: 0; transform: translate3d(0, -24px, 0) scale(0.92); }
+        65%  { opacity: 1; transform: translate3d(0, 4px, 0) scale(1.02); }
+        100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+      }
+      .rewards-empty {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 34px 20px;
+        border-radius: 18px;
+        border: 1px dashed rgba(246, 222, 158, 0.34);
+        background: rgba(255, 248, 238, 0.06);
+        color: var(--muted-light);
+        font-family: var(--body);
+        font-style: italic;
+        font-size: 0.96rem;
+      }
+      .rewards-grid .vale-ticket.is-gold {
+        background: linear-gradient(150deg, #fffdf2 0%, #f9e4ab 56%, #e7c065 100%);
+        border-color: #9e6f1e;
+      }
+
+      /* Remake Dynamic Island · Now Playing */
+      .dynamic-island {
+        --di-accent: #ba2d45;
+        width: min(292px, calc(100vw - 24px)) !important;
+        transform: translate3d(-50%, 0, 0) !important;
+      }
+      .dynamic-island.is-expanded { width: min(378px, calc(100vw - 22px)) !important; }
+      .di-compact { position: relative; z-index: 2; min-height: 46px; }
+      .di-mini-progress {
+        position: absolute;
+        left: 18px;
+        right: 18px;
+        bottom: 0;
+        height: 2px;
+        border-radius: 999px;
+        background: rgba(255, 246, 232, 0.1);
+        overflow: hidden;
+        pointer-events: none;
+      }
+      .di-mini-progress i {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, var(--di-accent), var(--gold-hi));
+        transform-origin: left center;
+        transform: scaleX(0);
+        will-change: transform;
+      }
+      .di-disc {
+        position: relative;
+        overflow: hidden;
+        width: 32px !important;
+        height: 32px !important;
+        background: radial-gradient(circle at 35% 30%, var(--di-accent), var(--wine) 56%, #1f0409 100%) !important;
+        animation: vinylSpin 9s linear infinite !important;
+        animation-play-state: paused !important;
+      }
+      .dynamic-island.is-playing .di-disc { animation-play-state: running !important; }
+      .di-disc > span { position: relative; z-index: 2; }
+      .di-cover-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        z-index: 1;
+      }
+      .di-wave { align-items: center !important; height: 15px !important; }
+      .di-wave i {
+        height: 15px !important;
+        background: linear-gradient(180deg, var(--gold-hi), var(--di-accent)) !important;
+        transform: scaleY(0.24);
+        will-change: transform, opacity;
+      }
+      .dynamic-island.is-playing .di-wave i {
+        animation: eqBounce 0.78s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate !important;
+      }
+      .dynamic-island.is-playing .di-wave i:nth-child(2) { animation-delay: 0.14s !important; }
+      .dynamic-island.is-playing .di-wave i:nth-child(3) { animation-delay: 0.28s !important; }
+      .dynamic-island.is-playing .di-wave i:nth-child(4) { animation-delay: 0.1s !important; }
+      .dynamic-island.is-playing .di-wave i:nth-child(5) { animation-delay: 0.22s !important; }
+      @keyframes eqBounce {
+        0%   { transform: scaleY(0.2); }
+        50%  { transform: scaleY(0.95); }
+        100% { transform: scaleY(0.38); }
+      }
+      .di-mini-play svg, .di-ctrl-main svg {
+        position: absolute;
+        transition: transform 0.28s var(--spring), opacity 0.22s ease;
+      }
+      .ic-play  { display: block !important; opacity: 1; transform: scale(1) rotate(0deg); }
+      .ic-pause { display: block !important; opacity: 0; transform: scale(0.55) rotate(-35deg); }
+      .dynamic-island.is-playing .ic-play  { opacity: 0; transform: scale(0.55) rotate(35deg); }
+      .dynamic-island.is-playing .ic-pause { opacity: 1; transform: scale(1) rotate(0deg); }
+
+      .di-expanded { position: relative; z-index: 2; padding: 18px 18px 15px !important; }
+      .di-ambient {
+        position: absolute;
+        inset: -40% -20% auto;
+        height: 170px;
+        background: radial-gradient(circle at 30% 40%, var(--di-accent), transparent 68%);
+        opacity: 0.18;
+        pointer-events: none;
+        z-index: 0;
+        will-change: transform, opacity;
+      }
+      .dynamic-island.is-playing .di-ambient { animation: ambientBreath 3.6s ease-in-out infinite; }
+      @keyframes ambientBreath {
+        0%, 100% { opacity: 0.22; transform: scale(0.96); }
+        50%      { opacity: 0.42; transform: scale(1.08); }
+      }
+      .di-exp-top {
+        position: relative;
+        z-index: 2;
+        transition: opacity 0.22s ease, transform 0.28s var(--ease);
+      }
+      .di-exp-top.di-switching { opacity: 0.35; transform: translate3d(0, 4px, 0); }
+      .di-cover {
+        position: relative;
+        overflow: hidden;
+        width: 58px !important;
+        height: 58px !important;
+        border-radius: 15px !important;
+        background: linear-gradient(145deg, var(--di-accent), #24040c) !important;
+        transform: scale(0.9);
+        transition: transform 0.48s var(--spring), border-color 0.3s ease;
+      }
+      .dynamic-island.is-playing .di-cover {
+        transform: scale(1.03);
+        border-color: var(--gold-hi) !important;
+      }
+      .di-cover:not(.no-art) .di-cover-vinyl { display: none !important; }
+      .di-status-row { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+      .di-live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: rgba(251, 243, 232, 0.42);
+      }
+      .dynamic-island.is-playing .di-live-dot {
+        background: var(--gold-hi);
+        animation: liveDotPulse 1.4s ease-in-out infinite;
+      }
+      @keyframes liveDotPulse {
+        0%, 100% { transform: scale(0.85); opacity: 0.65; }
+        50%      { transform: scale(1.25); opacity: 1; }
+      }
+      .di-status-text {
+        font-family: var(--mono);
+        font-size: 0.5rem;
+        letter-spacing: 0.16em;
+        color: rgba(246, 222, 158, 0.8);
+      }
+      .di-ctrl-main {
+        position: relative;
+        width: 48px !important;
+        height: 48px !important;
+        background: radial-gradient(circle at 32% 28%, var(--di-accent), var(--wine) 62%, var(--wine-lo)) !important;
+      }
+      .di-play-ripple {
+        position: absolute;
+        inset: -4px;
+        border-radius: 50%;
+        border: 1.5px solid var(--gold-hi);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .dynamic-island.is-playing .di-play-ripple {
+        animation: playPulseRing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      @keyframes playPulseRing {
+        0%   { opacity: 0.65; transform: scale(0.96); }
+        100% { opacity: 0; transform: scale(1.38); }
+      }
+      .di-track-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+      .di-track-thumb {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 1px solid rgba(246, 222, 158, 0.38);
+      }
+      .di-track-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .di-mini-eq { display: inline-flex; align-items: center; gap: 1.5px; height: 11px; }
+      .di-mini-eq i {
+        display: block;
+        width: 2px;
+        height: 11px;
+        border-radius: 2px;
+        background: var(--gold-hi);
+        transform: scaleY(0.35);
+      }
+      .dynamic-island.is-playing .di-mini-eq i { animation: eqBounce 0.7s ease-in-out infinite alternate; }
+      .dynamic-island.is-playing .di-mini-eq i:nth-child(2) { animation-delay: 0.18s; }
+      .dynamic-island.is-playing .di-mini-eq i:nth-child(3) { animation-delay: 0.34s; }
+      .music-raspa-vinyl { position: relative; overflow: hidden; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // Añadir clase liquid-surface a contenedores principales
+  [".dynamic-island", ".cover-folio", ".clock-shell", ".instructions", ".rewards-sheet", ".roulette-card", ".letter-sheet", ".locked-card", ".toast"]
+    .forEach((sel) => document.querySelector(sel)?.classList.add("liquid-surface"));
+
+  // Renombrar Rewards -> Cajita de regalos en el HTML existente
+  const openRewardsBtn = $("btn-open-rewards");
+  if (openRewardsBtn) {
+    openRewardsBtn.innerHTML = `
+      <span class="nav-accent" aria-hidden="true">✦</span>
+      <span>Cajita de regalos</span>
+      <span id="giftbox-badge" class="giftbox-badge hidden" aria-hidden="true">1</span>
+    `;
+  }
+  const rewardsHeading = $("rewards-heading");
+  if (rewardsHeading) rewardsHeading.textContent = "Cajita de regalos";
+  const rewardsSub = document.querySelector(".rewards-sub");
+  if (rewardsSub) rewardsSub.textContent = "Cartas, vales, canciones y detalles especiales guardados para abrir cuando quieras.";
+
+  // Mejorar DOM de la Dynamic Island (portadas, 5ta barra, barra inferior y estado vivo)
+  const compact = $("di-compact");
+  if (compact && !$("di-mini-progress-bar")) {
+    const bar = document.createElement("span");
+    bar.className = "di-mini-progress";
+    bar.setAttribute("aria-hidden", "true");
+    bar.innerHTML = `<i id="di-mini-progress-bar"></i>`;
+    compact.appendChild(bar);
+  }
+
+  const disc = document.querySelector(".di-disc");
+  if (disc && !$("di-disc-img")) {
+    const img = document.createElement("img");
+    img.id = "di-disc-img";
+    img.className = "di-cover-img hidden";
+    img.alt = "";
+    disc.prepend(img);
+  }
+
+  const wave = $("di-wave");
+  if (wave && wave.children.length < 5) {
+    wave.appendChild(document.createElement("i"));
+  }
+
+  const expanded = $("di-expanded");
+  if (expanded && !expanded.querySelector(".di-ambient")) {
+    const amb = document.createElement("div");
+    amb.className = "di-ambient";
+    amb.setAttribute("aria-hidden", "true");
+    expanded.prepend(amb);
+  }
+
+  const cover = document.querySelector(".di-cover");
+  if (cover && !$("di-cover-img")) {
+    const img = document.createElement("img");
+    img.id = "di-cover-img";
+    img.className = "di-cover-img hidden";
+    img.alt = "Portada de la canción";
+    cover.prepend(img);
+  }
+
+  const expMeta = document.querySelector(".di-exp-meta");
+  if (expMeta && !$("di-status-text")) {
+    const row = document.createElement("div");
+    row.className = "di-status-row";
+    row.innerHTML = `<span class="di-live-dot" aria-hidden="true"></span><span id="di-status-text" class="di-status-text">EN PAUSA</span>`;
+    expMeta.prepend(row);
+  }
+
+  const playBtn = $("di-play");
+  if (playBtn && !playBtn.querySelector(".di-play-ripple")) {
+    const rip = document.createElement("span");
+    rip.className = "di-play-ripple";
+    rip.setAttribute("aria-hidden", "true");
+    playBtn.prepend(rip);
+  }
+})();
+
 const KEYS = {
   cartas:   "ana_adviento_2026_abiertas_v2",
   raspa:    "ana_libro_2026_raspados_v2",
@@ -246,7 +773,8 @@ const KEYS = {
   ruleta:   "ana_ruleta_2026_nov26_v2",
   usados:   "ana_tickets_usados_2026_v1",
   musica:   "ana_musica_desbloqueada_2026_v1",
-  animados: "ana_rewards_animados_2026_v1"
+  animados: "ana_rewards_animados_2026_v1",
+  nuevos:   "ana_cajita_nuevos_2026_v1"
 };
 
 const store = {
@@ -267,10 +795,17 @@ function shuffle(arr) {
   return a;
 }
 
-/* Seguro de dos clics reutilizable (evita reclamar/usar por accidente) */
+/* Seguro de dos clics reutilizable */
 function activarSeguroDosClics(btn, { normal, confirmar, alConfirmar }) {
   let armado = false;
   let timer = null;
+
+  const reset = () => {
+    clearTimeout(timer);
+    armado = false;
+    btn.classList.remove("is-confirming");
+    btn.textContent = normal;
+  };
 
   btn.onclick = () => {
     if (!armado) {
@@ -278,11 +813,7 @@ function activarSeguroDosClics(btn, { normal, confirmar, alConfirmar }) {
       btn.classList.add("is-confirming");
       btn.textContent = confirmar;
       clearTimeout(timer);
-      timer = setTimeout(() => {
-        armado = false;
-        btn.classList.remove("is-confirming");
-        btn.textContent = normal;
-      }, 4200);
+      timer = setTimeout(reset, 4200);
       return;
     }
 
@@ -291,6 +822,8 @@ function activarSeguroDosClics(btn, { normal, confirmar, alConfirmar }) {
     btn.classList.remove("is-confirming");
     alConfirmar();
   };
+
+  return reset;
 }
 
 const RASPA_LISTA = (() => {
@@ -322,6 +855,27 @@ const SAMPLE_LABELS = ["DIC ??", "01 — 31", "SORPRESA", "UN DÍA MÁS"];
 let memUsados = {};
 let memMusica = [];
 let memAnimados = [];
+let memCartas = [];
+let memRaspa = [];
+let memNuevos = [];
+
+const getCartasAbiertas = () => (MODO_PRUEBA ? memCartas : store.get(KEYS.cartas, []));
+const marcarCartaAbierta = (d) => {
+  const list = getCartasAbiertas();
+  if (!list.includes(d)) {
+    list.push(d);
+    if (!MODO_PRUEBA) store.set(KEYS.cartas, list);
+  }
+};
+
+const getRaspados = () => (MODO_PRUEBA ? memRaspa : store.get(KEYS.raspa, []));
+const marcarRaspado = (fecha) => {
+  const list = getRaspados();
+  if (!list.includes(fecha)) {
+    list.push(fecha);
+    if (!MODO_PRUEBA) store.set(KEYS.raspa, list);
+  }
+};
 
 const getUsados = () => (MODO_PRUEBA ? memUsados : store.get(KEYS.usados, {}));
 const marcarUsado = (id) => {
@@ -337,20 +891,118 @@ const guardarMusicaDesbloqueada = (lista) => {
   else store.set(KEYS.musica, lista);
 };
 
-// Reflejo Liquid Glass + paralaje suave en portada
-document.addEventListener("pointermove", (e) => {
-  const btn = e.target.closest(".glass-btn");
-  if (btn) {
-    const r = btn.getBoundingClientRect();
-    btn.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-    btn.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+const getNuevosCajita = () => (MODO_PRUEBA ? memNuevos : store.get(KEYS.nuevos, []));
+const guardarNuevosCajita = (lista) => {
+  if (MODO_PRUEBA) memNuevos = lista;
+  else store.set(KEYS.nuevos, lista);
+};
+
+function syncGiftboxBadge() {
+  const badge = $("giftbox-badge");
+  if (!badge) return;
+  const n = getNuevosCajita().length;
+  badge.textContent = String(n);
+  badge.classList.toggle("hidden", n <= 0);
+}
+
+/* =====================================================================
+   ANIMACIÓN DE GUARDADO HACIA LA CAJITA DE REGALOS (240Hz GPU)
+===================================================================== */
+function flyToGiftBox(sourceEl, label = "Guardado en Cajita de regalos", rewardId = null) {
+  if (rewardId) {
+    const nuevos = getNuevosCajita();
+    if (!nuevos.includes(rewardId)) {
+      nuevos.push(rewardId);
+      guardarNuevosCajita(nuevos);
+    }
+    syncGiftboxBadge();
   }
+
+  const startRect = sourceEl
+    ? sourceEl.getBoundingClientRect()
+    : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
+
+  const sx = startRect.left + startRect.width / 2;
+  const sy = startRect.top + startRect.height / 2;
+
+  const targetBtn = $("btn-open-rewards");
+  const targetVisible =
+    targetBtn &&
+    !$("main-app").classList.contains("hidden") &&
+    targetBtn.offsetParent !== null;
+
+  let tx, ty;
+  if (targetVisible) {
+    const tr = targetBtn.getBoundingClientRect();
+    tx = tr.left + tr.width / 2;
+    ty = tr.top + tr.height / 2;
+  } else {
+    tx = Math.min(window.innerWidth - 90, sx + 45);
+    ty = Math.max(76, sy - 115);
+  }
+
+  const flyer = document.createElement("div");
+  flyer.className = "gift-flyer";
+  flyer.innerHTML = `<span class="gift-flyer-icon">✦</span><span>${label}</span>`;
+  document.body.appendChild(flyer);
+
+  const fw = flyer.offsetWidth;
+  const fh = flyer.offsetHeight;
+  const x0 = sx - fw / 2;
+  const y0 = sy - fh / 2;
+  const x1 = tx - fw / 2;
+  const y1 = ty - fh / 2;
+  const midX = (x0 + x1) / 2;
+  const midY = Math.min(y0, y1) - 46;
+
+  const anim = flyer.animate(
+    [
+      { opacity: 0, transform: `translate3d(${x0}px, ${y0}px, 0) scale(0.72)` },
+      { opacity: 1, transform: `translate3d(${x0}px, ${y0 - 12}px, 0) scale(1.04)`, offset: 0.18 },
+      { opacity: 1, transform: `translate3d(${midX}px, ${midY}px, 0) scale(0.95)`, offset: 0.6 },
+      { opacity: 0, transform: `translate3d(${x1}px, ${y1}px, 0) scale(0.38)` }
+    ],
+    {
+      duration: 920,
+      easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+      fill: "forwards"
+    }
+  );
+
+  anim.onfinish = () => {
+    flyer.remove();
+    if (targetVisible) {
+      targetBtn.classList.remove("gift-catch");
+      void targetBtn.offsetWidth;
+      targetBtn.classList.add("gift-catch");
+      setTimeout(() => targetBtn.classList.remove("gift-catch"), 700);
+    }
+  };
+}
+
+// Reflejo Liquid Glass global + paralaje suave en portada
+document.addEventListener(
+  "pointermove",
+  (e) => {
+    const surface = e.target.closest(".glass-btn, .liquid-surface");
+    if (surface) {
+      const r = surface.getBoundingClientRect();
+      surface.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+      surface.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+    }
+    const folio = $("cover-folio");
+    if (folio && !$("intro-screen").classList.contains("is-leaving") && e.pointerType === "mouse") {
+      const rx = ((e.clientY / window.innerHeight) - 0.5) * -4.5;
+      const ry = ((e.clientX / window.innerWidth) - 0.5) * 5.5;
+      folio.style.transform = `perspective(1200px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+    }
+  },
+  { passive: true }
+);
+
+document.documentElement.addEventListener("pointerleave", () => {
   const folio = $("cover-folio");
-  if (folio && !$("intro-screen").classList.contains("is-leaving") && e.pointerType === "mouse") {
-    const rx = ((e.clientY / window.innerHeight) - 0.5) * -5;
-    const ry = ((e.clientX / window.innerWidth) - 0.5) * 6;
-    folio.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
-  }
+  if (folio) folio.style.transform = "";
 });
 
 let toastId = null;
@@ -366,8 +1018,8 @@ function flashBright(midFn) {
   f.classList.remove("is-active");
   void f.offsetWidth;
   f.classList.add("is-active");
-  setTimeout(midFn, 420);
-  setTimeout(() => f.classList.remove("is-active"), 1420);
+  setTimeout(midFn, 400);
+  setTimeout(() => f.classList.remove("is-active"), 1300);
 }
 
 function syncBodyScroll() {
@@ -405,18 +1057,27 @@ function emitDust(container, x, y, count = 1) {
     dot.style.setProperty("--dx", `${(Math.random() - 0.5) * 60}px`);
     dot.style.setProperty("--dy", `${(Math.random() - 0.5) * 60}px`);
     container.appendChild(dot);
-    setTimeout(() => dot.remove(), 620);
+    setTimeout(() => dot.remove(), 600);
   }
 }
 
 /* =====================================================================
-   DYNAMIC ISLAND · MÚSICA
+   DYNAMIC ISLAND · REMAKE NOW PLAYING
 ===================================================================== */
 const island = $("dynamic-island");
 const audioEl = $("di-audio");
+const progressInput = $("di-progress");
 let playlistActiva = [];
 let trackIdx = 0;
 let seeking = false;
+
+function syncProgressBars(pct) {
+  const clamped = Math.max(0, Math.min(100, pct || 0));
+  const scale = clamped / 100;
+  progressInput.value = clamped;
+  const miniBar = $("di-mini-progress-bar");
+  if (miniBar) miniBar.style.transform = `scaleX(${scale})`;
+}
 
 function reconstruirPlaylist() {
   const extras = getMusicaDesbloqueada();
@@ -434,13 +1095,50 @@ function renderTracklist() {
   const list = $("di-tracklist");
   list.innerHTML = "";
   playlistActiva.forEach((tr, i) => {
+    const active = i === trackIdx;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = `di-track-item${i === trackIdx ? " active" : ""}`;
-    b.innerHTML = `<span>${pad(i + 1)}. ${tr.titulo}</span><span>${i === trackIdx ? "✦" : ""}</span>`;
+    b.className = `di-track-item${active ? " active" : ""}`;
+    b.innerHTML = `
+      <span class="di-track-left">
+        ${tr.portada ? `<img class="di-track-thumb" src="${tr.portada}" alt="" />` : ""}
+        <span class="di-track-name">${pad(i + 1)}. ${tr.titulo}</span>
+      </span>
+      ${
+        active
+          ? `<span class="di-mini-eq" aria-hidden="true"><i></i><i></i><i></i></span>`
+          : `<span></span>`
+      }
+    `;
     b.onclick = () => loadTrack(i, true);
     list.appendChild(b);
   });
+}
+
+function aplicarPortadaTrack(tr) {
+  const miniImg = $("di-disc-img");
+  const bigImg = $("di-cover-img");
+  const bigBox = document.querySelector(".di-cover");
+
+  island.style.setProperty("--di-accent", tr.acento || "#ba2d45");
+
+  const fallback = () => {
+    miniImg?.classList.add("hidden");
+    bigImg?.classList.add("hidden");
+    bigBox?.classList.add("no-art");
+  };
+
+  if (tr.portada && miniImg && bigImg && bigBox) {
+    miniImg.onerror = fallback;
+    bigImg.onerror = fallback;
+    miniImg.src = tr.portada;
+    miniImg.classList.remove("hidden");
+    bigImg.src = tr.portada;
+    bigImg.classList.remove("hidden");
+    bigBox.classList.remove("no-art");
+  } else {
+    fallback();
+  }
 }
 
 function loadTrack(idx, autoPlay = false) {
@@ -448,15 +1146,22 @@ function loadTrack(idx, autoPlay = false) {
   trackIdx = ((idx % playlistActiva.length) + playlistActiva.length) % playlistActiva.length;
   const tr = playlistActiva[trackIdx];
 
+  const expTop = document.querySelector(".di-exp-top");
+  if (expTop) {
+    expTop.classList.add("di-switching");
+    setTimeout(() => expTop.classList.remove("di-switching"), 180);
+  }
+
   $("di-title-mini").textContent = tr.titulo;
   $("di-artist-mini").textContent = tr.artista;
   $("di-title").textContent = tr.titulo;
   $("di-artist").textContent = tr.artista;
-  $("di-progress").value = 0;
   $("di-time-cur").textContent = "0:00";
   $("di-time-dur").textContent = "0:00";
+  syncProgressBars(0);
+  aplicarPortadaTrack(tr);
 
-  audioEl.src = tr.archivo;
+  audioEl.src = encodeURI(tr.archivo);
   renderTracklist();
 
   if (autoPlay) playAudioSafe();
@@ -465,6 +1170,8 @@ function loadTrack(idx, autoPlay = false) {
 function playAudioSafe() {
   audioEl.play().catch(() => {
     island.classList.remove("is-playing");
+    const st = $("di-status-text");
+    if (st) st.textContent = "EN PAUSA";
     const tr = playlistActiva[trackIdx];
     showToast(`Agrega "${tr.archivo}" en tu carpeta para escucharlo.`);
   });
@@ -499,7 +1206,7 @@ function reclamarMusicaEnIsland(trackId) {
   island.classList.remove("di-new-song");
   void island.offsetWidth;
   island.classList.add("di-new-song");
-  setTimeout(() => island.classList.remove("di-new-song"), 1200);
+  setTimeout(() => island.classList.remove("di-new-song"), 1100);
 
   showToast(
     esNueva
@@ -515,33 +1222,55 @@ $("di-play").onclick = togglePlay;
 $("di-prev").onclick = () => loadTrack(trackIdx - 1, true);
 $("di-next").onclick = () => loadTrack(trackIdx + 1, true);
 
-audioEl.addEventListener("play", () => island.classList.add("is-playing"));
-audioEl.addEventListener("pause", () => island.classList.remove("is-playing"));
+const syncDuration = () => {
+  if (Number.isFinite(audioEl.duration)) {
+    $("di-time-dur").textContent = fmtAudioTime(audioEl.duration);
+  }
+};
+
+audioEl.addEventListener("play", () => {
+  island.classList.add("is-playing");
+  const st = $("di-status-text");
+  if (st) st.textContent = "REPRODUCIENDO";
+});
+audioEl.addEventListener("pause", () => {
+  island.classList.remove("is-playing");
+  const st = $("di-status-text");
+  if (st) st.textContent = "EN PAUSA";
+});
 audioEl.addEventListener("ended", () => {
   if (playlistActiva.length > 1) loadTrack(trackIdx + 1, true);
   else { audioEl.currentTime = 0; playAudioSafe(); }
 });
-audioEl.addEventListener("loadedmetadata", () => {
-  $("di-time-dur").textContent = fmtAudioTime(audioEl.duration);
-});
+audioEl.addEventListener("loadedmetadata", syncDuration);
+audioEl.addEventListener("durationchange", syncDuration);
 audioEl.addEventListener("timeupdate", () => {
   if (seeking || !audioEl.duration) return;
-  $("di-progress").value = (audioEl.currentTime / audioEl.duration) * 100;
+  const pct = (audioEl.currentTime / audioEl.duration) * 100;
+  syncProgressBars(pct);
   $("di-time-cur").textContent = fmtAudioTime(audioEl.currentTime);
 });
 
-$("di-progress").addEventListener("input", (e) => {
-  seeking = true;
+const finishSeek = () => {
+  if (!seeking) return;
   if (audioEl.duration) {
-    $("di-time-cur").textContent = fmtAudioTime((Number(e.target.value) / 100) * audioEl.duration);
-  }
-});
-$("di-progress").addEventListener("change", (e) => {
-  if (audioEl.duration) {
-    audioEl.currentTime = (Number(e.target.value) / 100) * audioEl.duration;
+    audioEl.currentTime = (Number(progressInput.value) / 100) * audioEl.duration;
   }
   seeking = false;
+};
+
+progressInput.addEventListener("input", (e) => {
+  seeking = true;
+  const val = Number(e.target.value);
+  syncProgressBars(val);
+  if (audioEl.duration) {
+    $("di-time-cur").textContent = fmtAudioTime((val / 100) * audioEl.duration);
+  }
 });
+progressInput.addEventListener("change", finishSeek);
+progressInput.addEventListener("pointerup", finishSeek);
+progressInput.addEventListener("touchend", finishSeek);
+progressInput.addEventListener("pointercancel", () => { seeking = false; });
 
 document.addEventListener("pointerdown", (e) => {
   if (island.classList.contains("is-expanded") && !island.contains(e.target)) {
@@ -550,29 +1279,61 @@ document.addEventListener("pointerdown", (e) => {
 });
 
 /* =====================================================================
-   REWARDS · MISMO ESTILO FÍSICO DEL LIBRO + SEGURO DE 2 CLICS
+   CAJITA DE REGALOS · TICKETS, CARTAS, MÚSICA Y RULETA (SIN SPOILERS)
 ===================================================================== */
-const rewardDesbloqueado = (rw) => !rw.desbloqueo || MODO_PRUEBA || new Date() >= new Date(rw.desbloqueo);
+function rewardDesbloqueado(rw) {
+  if (MODO_PRUEBA) return true;
+  if (rw.desbloqueo && new Date() < new Date(rw.desbloqueo)) return false;
+  if (rw.requiereCarta && !getCartasAbiertas().includes(rw.requiereCarta)) return false;
+  if (rw.requiereRaspa && !getRaspados().includes(rw.requiereRaspa)) return false;
+  return true;
+}
 
 const SVG_ENVELOPE = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M4 6l8 6 8-6"/></svg>`;
 
-function renderRewards(conAnimacionMusica = false) {
+function renderRewards(conAnimacion = false) {
   const grid = $("rewards-grid");
   grid.innerHTML = "";
 
   const musicDesb = getMusicaDesbloqueada();
   const animados = MODO_PRUEBA ? memAnimados : store.get(KEYS.animados, []);
+  const nuevosPendientes = getNuevosCajita();
 
-  REWARDS_LISTA.forEach((rw) => {
+  const items = [...REWARDS_LISTA];
+  const ruletaSt = getRuletaState();
+  if (ruletaSt.premioElegido) {
+    items.unshift({
+      id: "ruleta_premio",
+      tipo: "ticket",
+      dorado: Boolean(ruletaSt.premioElegido.dorado),
+      kicker: ruletaSt.premioElegido.dorado
+        ? "✦ PREMIO DORADO · RULETA ✦"
+        : "PREMIO DEFINITIVO · RULETA",
+      titulo: ruletaSt.premioElegido.completo,
+      fecha: "Ruleta de Premios",
+      numero: "✦ 00",
+      talon: "GANADO",
+      nota: "Tu único premio elegido en la ruleta especial.",
+      pie: "Canjeable cuando tú quieras · Sin vencimiento"
+    });
+  }
+
+  items.forEach((rw) => {
     if (!rewardDesbloqueado(rw)) return;
 
     const slot = document.createElement("div");
     slot.className = "rw-slot";
 
+    const esNuevo = nuevosPendientes.includes(rw.id);
+    if (conAnimacion && esNuevo) {
+      slot.classList.add("is-newly-saved");
+      setTimeout(() => emitDust(slot, slot.clientWidth / 2, 48, 14), 240);
+    }
+
     if (rw.tipo === "ticket") {
       const usado = estaUsado(rw.id);
       slot.innerHTML = `
-        <div class="vale-ticket${usado ? " is-used" : ""}">
+        <div class="vale-ticket${usado ? " is-used" : ""}${rw.dorado ? " is-gold" : ""}">
           <span class="vale-sheen" aria-hidden="true"></span>
           ${usado ? `<span class="vale-used-stamp">✓ Usado</span>` : ""}
           <div class="vale-main">
@@ -667,9 +1428,9 @@ function renderRewards(conAnimacionMusica = false) {
       }
     } else if (rw.tipo === "musica") {
       const reclamada = musicDesb.includes(rw.trackId);
-      const debeAnimar = conAnimacionMusica && !reclamada && !animados.includes(rw.id);
+      const debeAnimar = conAnimacion && !reclamada && !animados.includes(rw.id);
       if (debeAnimar) {
-        slot.classList.add("is-music-saving");
+        slot.classList.add("is-newly-saved");
         animados.push(rw.id);
         if (!MODO_PRUEBA) store.set(KEYS.animados, animados);
       }
@@ -677,13 +1438,15 @@ function renderRewards(conAnimacionMusica = false) {
       const tr = MUSICA_DESBLOQUEABLE[rw.trackId];
       slot.innerHTML = `
         <div class="music-raspa-card">
-          <span class="music-raspa-vinyl" aria-hidden="true">♪</span>
+          <span class="music-raspa-vinyl" aria-hidden="true">
+            ${tr?.portada ? `<img class="di-cover-img" src="${tr.portada}" alt="" />` : "♪"}
+          </span>
           <span class="music-save-banner">
             <i class="music-save-disc" aria-hidden="true"></i>
-            <span>${reclamada ? "En tu Dynamic Island" : "Guardada en Rewards"}</span>
+            <span>${reclamada ? "En tu Dynamic Island" : "Guardada en Cajita de regalos"}</span>
           </span>
           <span class="music-raspa-sub">${rw.fecha || ""} · ${rw.etiqueta || "MÚSICA"}</span>
-          <h5 class="music-raspa-title">${reclamada && tr ? tr.titulo : rw.titulo}</h5>
+          <h5 class="music-raspa-title">${tr ? `${tr.titulo} · ${tr.artista}` : rw.titulo}</h5>
           ${rw.nota ? `<p class="vletter-sub" style="color:rgba(251,243,232,.78)">${rw.nota}</p>` : ""}
           <button class="glass-btn ${reclamada ? "" : "glass-wine"} reward-cta" type="button" style="margin-top:6px">
             ${reclamada ? "▶ Escuchar en Dynamic Island" : "Reclamar música ✦"}
@@ -704,10 +1467,6 @@ function renderRewards(conAnimacionMusica = false) {
             renderRewards(false);
           }
         });
-      }
-
-      if (debeAnimar) {
-        setTimeout(() => emitDust(slot, slot.clientWidth / 2, 56, 14), 280);
       }
     } else {
       const hasLink = Boolean(rw.link && rw.link.trim());
@@ -734,6 +1493,15 @@ function renderRewards(conAnimacionMusica = false) {
 
     grid.appendChild(slot);
   });
+
+  if (conAnimacion && nuevosPendientes.length) {
+    guardarNuevosCajita([]);
+    syncGiftboxBadge();
+  }
+
+  if (!grid.children.length) {
+    grid.innerHTML = `<p class="rewards-empty">Todavía no has guardado regalos aquí. Abre tus cartas o raspa el libro secreto.</p>`;
+  }
 }
 
 function abrirRewards(conAnimacion = true) {
@@ -742,17 +1510,23 @@ function abrirRewards(conAnimacion = true) {
 }
 
 /* =====================================================================
-   RULETA PERMANENTE
+   RULETA PERMANENTE (PERSISTENTE + SEGURO DE 2 CLICS)
 ===================================================================== */
 let ruletaAng = 0.22;
 let ruletaGirando = false;
-let ruletaTemp = null;
 let faseLuz = 0;
 
-const getRuletaState = () =>
-  MODO_PRUEBA
-    ? (window._testRuleta ||= { intentosUsados: 0, premioElegido: null })
-    : store.get(KEYS.ruleta, { intentosUsados: 0, premioElegido: null });
+const getRuletaState = () => {
+  const raw = MODO_PRUEBA
+    ? (window._testRuleta ||= { intentosUsados: 0, premioElegido: null, premioPendiente: null })
+    : store.get(KEYS.ruleta, { intentosUsados: 0, premioElegido: null, premioPendiente: null });
+
+  return {
+    intentosUsados: Number(raw.intentosUsados) || 0,
+    premioElegido: raw.premioElegido || null,
+    premioPendiente: raw.premioPendiente || null
+  };
+};
 
 const saveRuletaState = (st) => {
   if (MODO_PRUEBA) window._testRuleta = st;
@@ -915,7 +1689,7 @@ const gajoBajoAguja = (ang) => {
 function spawnSparks(gold) {
   const card = document.querySelector(".roulette-card");
   const cols = gold ? ["#fff4c4", "#e9c162", "#d19b32"] : ["#e8c473", "#c44156", "#f7ecdc"];
-  const count = gold ? 24 : 12;
+  const count = gold ? 22 : 12;
   for (let i = 0; i < count; i++) {
     const s = document.createElement("span");
     s.className = "spark";
@@ -926,28 +1700,65 @@ function spawnSparks(gold) {
     s.style.setProperty("--dur", `${0.75 + Math.random() * 0.5}s`);
     s.style.background = cols[i % cols.length];
     card.appendChild(s);
-    setTimeout(() => s.remove(), 1350);
+    setTimeout(() => s.remove(), 1300);
   }
 }
 
+const resetKeepPrizeBtn = activarSeguroDosClics($("btn-keep-prize"), {
+  normal: "Quedarme con este",
+  confirmar: "¿Segura? Toca otra vez",
+  alConfirmar: () => {
+    const st = getRuletaState();
+    if (!st.premioPendiente) return;
+    st.premioElegido = st.premioPendiente;
+    st.premioPendiente = null;
+    saveRuletaState(st);
+    syncRuletaUI();
+    flyToGiftBox($("roulette-result-box"), "Guardado en Cajita de regalos", "ruleta_premio");
+    renderRewards(false);
+    showToast("Premio guardado · Ya está en tu Cajita de regalos.");
+  }
+});
+
 function syncRuletaUI() {
   const st = getRuletaState();
+
+  if (!ruletaGirando && !st.premioElegido && st.intentosUsados >= RULETA_MAX && st.premioPendiente) {
+    st.premioElegido = st.premioPendiente;
+    st.premioPendiente = null;
+    saveRuletaState(st);
+  }
+
   const left = Math.max(0, RULETA_MAX - st.intentosUsados);
-  $("roulette-attempts-pill").textContent = st.premioElegido ? "Premio elegido" : `${left} ${left === 1 ? "intento" : "intentos"}`;
+  $("roulette-attempts-pill").textContent = st.premioElegido
+    ? "Premio elegido"
+    : `${left} ${left === 1 ? "intento" : "intentos"}`;
 
   const box = $("roulette-result-box");
   const bar = $("roulette-spin-bar");
   const cBtn = $("btn-spin-center");
 
+  if (ruletaGirando) {
+    box.classList.add("hidden");
+    bar.classList.remove("hidden");
+    $("btn-spin-main").disabled = true;
+    cBtn.disabled = true;
+    cBtn.querySelector("span").textContent = "...";
+    $("btn-spin-main").textContent = "Girando...";
+    return;
+  }
+
   if (st.premioElegido) {
-    $("roulette-sub").innerHTML = "Ya elegiste tu <strong>único premio</strong>. Tómale captura para reclamarlo.";
+    $("roulette-sub").innerHTML = "Ya elegiste tu <strong>único premio</strong>. Quedó guardado en tu Cajita de regalos.";
     bar.classList.add("hidden");
     cBtn.disabled = true;
     cBtn.querySelector("span").textContent = "LISTO";
     box.classList.remove("hidden");
     box.classList.add("claimed");
     box.classList.toggle("gold", Boolean(st.premioElegido.dorado));
-    $("roulette-result-kicker").textContent = st.premioElegido.dorado ? "✦ TU PREMIO DORADO DEFINITIVO ✦" : "TU ÚNICO PREMIO DEFINITIVO";
+    $("roulette-result-kicker").textContent = st.premioElegido.dorado
+      ? "✦ TU PREMIO DORADO DEFINITIVO ✦"
+      : "TU ÚNICO PREMIO DEFINITIVO";
     $("roulette-result-name").textContent = st.premioElegido.completo;
     $("roulette-result-actions").classList.add("hidden");
     return;
@@ -956,14 +1767,17 @@ function syncRuletaUI() {
   box.classList.remove("claimed");
   $("roulette-sub").innerHTML = "Tienes 10 intentos, pero solo te puedes quedar con <strong>un único premio</strong>.";
 
-  if (ruletaTemp) {
+  if (st.premioPendiente) {
+    resetKeepPrizeBtn();
     bar.classList.add("hidden");
     cBtn.disabled = true;
     cBtn.querySelector("span").textContent = "ELIGE";
     box.classList.remove("hidden");
-    box.classList.toggle("gold", Boolean(ruletaTemp.dorado));
-    $("roulette-result-kicker").textContent = ruletaTemp.dorado ? "✦ TE SALIÓ UN PREMIO DORADO ✦" : "TE SALIÓ";
-    $("roulette-result-name").textContent = ruletaTemp.completo;
+    box.classList.toggle("gold", Boolean(st.premioPendiente.dorado));
+    $("roulette-result-kicker").textContent = st.premioPendiente.dorado
+      ? "✦ TE SALIÓ UN PREMIO DORADO ✦"
+      : "TE SALIÓ";
+    $("roulette-result-name").textContent = st.premioPendiente.completo;
     $("roulette-result-actions").classList.remove("hidden");
     $("btn-retry-spin").textContent = `Girar otra vez (${left})`;
     $("btn-retry-spin").classList.toggle("hidden", left <= 0);
@@ -972,10 +1786,10 @@ function syncRuletaUI() {
 
   box.classList.add("hidden");
   bar.classList.remove("hidden");
-  $("btn-spin-main").disabled = ruletaGirando || left <= 0;
-  cBtn.disabled = ruletaGirando || left <= 0;
-  cBtn.querySelector("span").textContent = ruletaGirando ? "..." : "GIRAR";
-  $("btn-spin-main").textContent = ruletaGirando ? "Girando..." : "Girar la ruleta";
+  $("btn-spin-main").disabled = left <= 0;
+  cBtn.disabled = left <= 0;
+  cBtn.querySelector("span").textContent = "GIRAR";
+  $("btn-spin-main").textContent = "Girar la ruleta";
 }
 
 function girarRuleta() {
@@ -983,14 +1797,16 @@ function girarRuleta() {
   const st = getRuletaState();
   if (st.premioElegido || st.intentosUsados >= RULETA_MAX) return;
 
+  const target = pickWeighted();
+  const winObjetivo = RULETA_PREMIOS[target];
+
   ruletaGirando = true;
-  ruletaTemp = null;
   st.intentosUsados += 1;
+  st.premioPendiente = winObjetivo;
   saveRuletaState(st);
   syncRuletaUI();
 
   const arc = (Math.PI * 2) / RULETA_PREMIOS.length;
-  const target = pickWeighted();
   const vueltas = 6 + Math.floor(Math.random() * 3);
   const offset = (0.18 + Math.random() * 0.64) * arc;
   const targetMod = (((1.5 * Math.PI - (target * arc + offset)) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -1014,7 +1830,7 @@ function girarRuleta() {
       faseLuz ^= 1;
       $("wheel-pointer").classList.add("tick");
       clearTimeout(tickId);
-      tickId = setTimeout(() => $("wheel-pointer").classList.remove("tick"), 65);
+      tickId = setTimeout(() => $("wheel-pointer").classList.remove("tick"), 60);
     }
 
     drawWheel(ruletaAng, faseLuz);
@@ -1027,11 +1843,14 @@ function girarRuleta() {
 
     if (cur.intentosUsados >= RULETA_MAX) {
       cur.premioElegido = win;
+      cur.premioPendiente = null;
       saveRuletaState(cur);
-      ruletaTemp = null;
-      showToast("Último intento · Este quedó como tu premio definitivo.");
+      flyToGiftBox($("roulette-result-box"), "Guardado en Cajita de regalos", "ruleta_premio");
+      renderRewards(false);
+      showToast("Último intento · Guardado en tu Cajita de regalos.");
     } else {
-      ruletaTemp = win;
+      cur.premioPendiente = win;
+      saveRuletaState(cur);
     }
     syncRuletaUI();
   }
@@ -1052,7 +1871,8 @@ function closeRuleta() {
 /* =====================================================================
    LIBRO SECRETO Y RASPA Y GANA
 ===================================================================== */
-let pagActual = 1, bookTimers = [], raspaInt = null, memCajas = {}, bookBusy = false;
+let pagActual = 1, bookTimers = [], raspaInt = null, memCajas = {};
+let bookBusy = false, pageTurning = false, bookOpenTimer = null;
 let skipTyping = null;
 
 const unlockRaspaDate = (iso) => new Date(`${iso}T18:00:00-06:00`);
@@ -1194,14 +2014,18 @@ function initScratchCanvas(canvas, item, helper) {
       stage.classList.remove("has-foil");
       stage.classList.add("revealed-burst");
       emitDust(stage, w / 2, h / 2, 14);
-      if (!MODO_PRUEBA) {
-        const list = store.get(KEYS.raspa, []);
-        if (!list.includes(item.fecha)) { list.push(item.fecha); store.set(KEYS.raspa, list); }
+      marcarRaspado(item.fecha);
+
+      if (item.rewardId) {
+        flyToGiftBox(stage, "Guardado en Cajita de regalos", item.rewardId);
+      } else if (item.titulo?.trim() || item.mensaje?.trim()) {
+        flyToGiftBox(stage, "Guardado en tu libro");
       }
+
       helper.textContent =
         item.formato === "cajas"
           ? "Ahora toca una de las tres tarjetas"
-          : "Descubierto · guardado en tu libro";
+          : "Guardado en tu Cajita de regalos ✦";
     }
   };
 
@@ -1319,6 +2143,7 @@ function buildRaspaReward(item, helper) {
           b.classList.add("flipped");
           const stage = under.closest(".scratch-stage");
           if (stage) emitDust(stage, stage.clientWidth / 2, stage.clientHeight / 2, 14);
+          flyToGiftBox(b, `Guardado: ${label}`);
 
           prompt.textContent = "Esta fue tu elección:";
           res.textContent = `Ganaste: ${label}`;
@@ -1340,16 +2165,17 @@ function buildRaspaReward(item, helper) {
   }
 
   if (item.formato === "carta_virtual" || item.formato === "carta_mano") {
+    const showGiftBtn = item.formato === "carta_mano" || Boolean(item.rewardId);
     under.innerHTML = `
       <div class="vletter-card">
         <span class="vletter-ribbon" aria-hidden="true"></span>
         <span class="vletter-icon" aria-hidden="true">${SVG_ENVELOPE}</span>
         <h5 class="vletter-title">${item.titulo}</h5>
         ${item.mensaje ? `<p class="vletter-sub">${item.mensaje}</p>` : ""}
-        ${item.formato === "carta_mano" ? `<button class="glass-btn glass-wine mini-btn" type="button" style="margin-top:6px">Ver en Rewards →</button>` : ""}
+        ${showGiftBtn ? `<button class="glass-btn glass-wine mini-btn" type="button" style="margin-top:6px">Ver en Cajita de regalos →</button>` : ""}
       </div>`;
 
-    if (item.formato === "carta_mano") {
+    if (showGiftBtn) {
       under.querySelector("button").onclick = () => {
         closeSecret();
         setTimeout(() => abrirRewards(true), 240);
@@ -1359,13 +2185,16 @@ function buildRaspaReward(item, helper) {
   }
 
   if (item.formato === "musica_rewards") {
+    const tr = item.trackId ? MUSICA_DESBLOQUEABLE[item.trackId] : null;
     under.innerHTML = `
       <div class="music-raspa-card">
-        <span class="music-raspa-vinyl" aria-hidden="true">♪</span>
-        <span class="music-raspa-sub">REWARD ESPECIAL</span>
-        <h5 class="music-raspa-title">${item.titulo}</h5>
+        <span class="music-raspa-vinyl" aria-hidden="true">
+          ${tr?.portada ? `<img class="di-cover-img" src="${tr.portada}" alt="" />` : "♪"}
+        </span>
+        <span class="music-raspa-sub">CAJITA DE REGALOS</span>
+        <h5 class="music-raspa-title">${tr ? `${tr.titulo} · ${tr.artista}` : item.titulo}</h5>
         <p class="vletter-sub" style="color:rgba(251,243,232,.78)">${item.mensaje}</p>
-        <button class="glass-btn mini-btn" type="button" style="margin-top:4px">Ir a Rewards →</button>
+        <button class="glass-btn mini-btn" type="button" style="margin-top:4px">Abrir Cajita de regalos →</button>
       </div>`;
 
     under.querySelector("button").onclick = () => {
@@ -1443,7 +2272,7 @@ function renderRaspaPage(idx) {
   stage.appendChild(buildRaspaReward(item, helper));
   frame.appendChild(stage);
 
-  const raspados = MODO_PRUEBA ? [] : store.get(KEYS.raspa, []);
+  const raspados = getRaspados();
   if (raspados.includes(item.fecha)) {
     const cajas = MODO_PRUEBA ? memCajas : store.get(KEYS.cajas, {});
     helper.textContent =
@@ -1470,6 +2299,7 @@ function renderBookPage(num) {
 
   const body = $("book-page-content");
   body.innerHTML = "";
+  body.scrollTop = 0;
   if (num <= 4) $("page-book-mark").textContent = "21 de noviembre";
 
   if (num === 1) {
@@ -1505,12 +2335,16 @@ $("book-page-content").addEventListener("click", (e) => {
 });
 
 function goPage(dest) {
-  if (dest < 1 || dest > TOTAL_PAGS || dest === pagActual) return;
+  if (pageTurning || dest < 1 || dest > TOTAL_PAGS || dest === pagActual) return;
+  pageTurning = true;
   const leaf = $("page-turn-leaf");
   leaf.classList.remove("next", "prev");
   void leaf.offsetWidth;
   leaf.classList.add(dest > pagActual ? "next" : "prev");
-  later(() => renderBookPage(dest), 180);
+  later(() => {
+    renderBookPage(dest);
+    pageTurning = false;
+  }, 180);
 }
 
 /* =====================================================================
@@ -1518,6 +2352,7 @@ function goPage(dest) {
 ===================================================================== */
 let lockedInt = null;
 let letterSeqTimer = null;
+let cardOpenTimer = null;
 const prevLockClock = { d: null, h: null, m: null, s: null };
 const RING_CIRC = 264;
 
@@ -1594,7 +2429,7 @@ function renderCalendar(animate = false) {
   const grid = $("calendar-grid");
   grid.innerHTML = "";
   lastOpenCount = countOpenCards();
-  const opened = MODO_PRUEBA ? [] : store.get(KEYS.cartas, []);
+  const opened = getCartasAbiertas();
 
   for (let d = 1; d <= TOTAL_DIAS; d++) {
     const open = isCardOpen(d);
@@ -1639,7 +2474,13 @@ function renderCalendar(animate = false) {
       if (openingCard) return;
       openingCard = true;
       card.classList.add("opening");
-      setTimeout(() => {
+      cardOpenTimer = setTimeout(() => {
+        cardOpenTimer = null;
+        if ($("main-app").classList.contains("hidden")) {
+          card.classList.remove("opening");
+          openingCard = false;
+          return;
+        }
         openLetter(d, card);
         setTimeout(() => {
           card.classList.remove("opening");
@@ -1658,12 +2499,15 @@ function openLetter(d, cardEl) {
   const extra = $("modal-extra");
   extra.innerHTML = "";
 
+  const yaLeidaAntes = getCartasAbiertas().includes(d);
+
   $("modal-date").textContent = `${pad(d)} DE DICIEMBRE, ${ANIO}`;
   $("modal-tag").textContent = (data.tipo || "CARTA").toUpperCase();
 
   if (data.secuencia) {
     const seq = data.secuencia;
-    const yaTieneMusica = getMusicaDesbloqueada().includes(seq.trackId);
+    const tieneMusica = Boolean(seq.trackId);
+    const yaTieneMusica = tieneMusica && getMusicaDesbloqueada().includes(seq.trackId);
 
     $("modal-title").textContent = data.titulo || `Día ${d}`;
     bodyEl.innerHTML = `
@@ -1671,11 +2515,20 @@ function openLetter(d, cardEl) {
         <p class="dec1-msg">“${seq.intro}”</p>
         <div class="dec1-divider"></div>
         <div class="dec1-prize-box">
-          <span class="dec1-prize-kicker">✦ RECOMPENSA DEL DÍA 01 ✦</span>
+          <span class="dec1-prize-kicker">✦ REGALO DEL DÍA ${pad(d)} ✦</span>
           <p class="dec1-prize-text">${seq.premio}</p>
-          <button id="btn-claim-dec1-music" class="glass-btn glass-wine" type="button">
-            ${yaTieneMusica ? "▶ Escuchar «Contigo»" : "Añadir «Contigo» a la Dynamic Island ✦"}
-          </button>
+          <div class="dec1-prize-actions" style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px">
+            ${
+              tieneMusica
+                ? `<button id="btn-claim-dec1-music" class="glass-btn glass-wine" type="button">
+                     ${yaTieneMusica ? "▶ Escuchar «Contigo»" : "Añadir «Contigo» a la Dynamic Island ✦"}
+                   </button>`
+                : ""
+            }
+            <button id="btn-go-giftbox" class="glass-btn glass-light" type="button">
+              Ver en Cajita de regalos →
+            </button>
+          </div>
           <p class="dec1-prize-note">${seq.notaMano}</p>
         </div>
       </div>
@@ -1684,27 +2537,46 @@ function openLetter(d, cardEl) {
     const div = bodyEl.querySelector(".dec1-divider");
     const prizeBox = bodyEl.querySelector(".dec1-prize-box");
     const musicBtn = bodyEl.querySelector("#btn-claim-dec1-music");
+    const giftBtn = bodyEl.querySelector("#btn-go-giftbox");
 
-    if (yaTieneMusica) {
-      musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
-    } else {
-      activarSeguroDosClics(musicBtn, {
-        normal: "Añadir «Contigo» a la Dynamic Island ✦",
-        confirmar: "¿Añadir ahora? Toca otra vez",
-        alConfirmar: () => {
-          reclamarMusicaEnIsland(seq.trackId);
-          musicBtn.textContent = "▶ Escuchar «Contigo»";
-          musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
-          emitDust(prizeBox, prizeBox.clientWidth / 2, prizeBox.clientHeight / 2, 14);
-        }
-      });
+    if (musicBtn) {
+      if (yaTieneMusica) {
+        musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
+      } else {
+        activarSeguroDosClics(musicBtn, {
+          normal: "Añadir «Contigo» a la Dynamic Island ✦",
+          confirmar: "¿Añadir ahora? Toca otra vez",
+          alConfirmar: () => {
+            reclamarMusicaEnIsland(seq.trackId);
+            musicBtn.textContent = "▶ Escuchar «Contigo»";
+            musicBtn.onclick = () => reclamarMusicaEnIsland(seq.trackId);
+            emitDust(prizeBox, prizeBox.clientWidth / 2, prizeBox.clientHeight / 2, 14);
+          }
+        });
+      }
+    }
+
+    if (giftBtn) {
+      giftBtn.onclick = () => {
+        clearTimeout(letterSeqTimer);
+        setModal($("letter-modal"), false);
+        setTimeout(() => abrirRewards(true), 220);
+      };
     }
 
     letterSeqTimer = setTimeout(() => {
       div.classList.add("on");
       prizeBox.classList.add("on");
       emitDust(prizeBox, prizeBox.clientWidth / 2, 24, 12);
-    }, 1850);
+
+      if (seq.rewardId && !yaLeidaAntes) {
+        flyToGiftBox(
+          prizeBox,
+          seq.rewardLabel || "Guardado en Cajita de regalos",
+          seq.rewardId
+        );
+      }
+    }, 1650);
   } else {
     const has = data.titulo?.trim() || data.mensaje?.trim();
     $("modal-title").textContent = has ? (data.titulo || `Día ${d}`) : `Carta del ${d} de diciembre`;
@@ -1723,10 +2595,7 @@ function openLetter(d, cardEl) {
     }
   }
 
-  if (!MODO_PRUEBA) {
-    const list = store.get(KEYS.cartas, []);
-    if (!list.includes(d)) { list.push(d); store.set(KEYS.cartas, list); }
-  }
+  marcarCartaAbierta(d);
 
   if (cardEl) {
     cardEl.classList.add("opened");
@@ -1788,10 +2657,22 @@ $("btn-enter").onclick = () => {
 $("btn-back-intro").onclick = () => {
   if (navBusy) return;
   navBusy = true;
-  if ($("letter-modal").classList.contains("is-open")) setModal($("letter-modal"), false);
+
+  if (cardOpenTimer) {
+    clearTimeout(cardOpenTimer);
+    cardOpenTimer = null;
+    openingCard = false;
+    document.querySelectorAll(".envelope.opening").forEach((el) => el.classList.remove("opening"));
+  }
+
+  if ($("letter-modal").classList.contains("is-open")) {
+    clearTimeout(letterSeqTimer);
+    setModal($("letter-modal"), false);
+  }
   if ($("locked-modal").classList.contains("is-open")) closeLockedModal();
   if ($("rewards-overlay").classList.contains("is-open")) setModal($("rewards-overlay"), false);
   if ($("roulette-overlay").classList.contains("is-open")) closeRuleta();
+
   $("main-app").classList.add("is-exiting");
   $("intro-screen").classList.remove("is-leaving");
   setTimeout(() => {
@@ -1812,20 +2693,19 @@ $("btn-spin-center").onclick = girarRuleta;
 $("btn-close-roulette").onclick = closeRuleta;
 $("roulette-backdrop").onclick = closeRuleta;
 
-$("btn-keep-prize").onclick = () => {
-  if (!ruletaTemp) return;
+$("btn-retry-spin").onclick = () => {
   const st = getRuletaState();
-  st.premioElegido = ruletaTemp;
+  st.premioPendiente = null;
   saveRuletaState(st);
-  ruletaTemp = null;
   syncRuletaUI();
-  showToast("Premio guardado · Ya es tuyo.");
+  girarRuleta();
 };
-$("btn-retry-spin").onclick = () => { ruletaTemp = null; syncRuletaUI(); girarRuleta(); };
 
 $("secret-trigger").onclick = () => {
   if (bookBusy) return;
+  clearTimeout(bookOpenTimer);
   clearBookTimers();
+  pageTurning = false;
   fillBookIndex();
   flashBright(() => {
     $("book-open-view").classList.add("hidden");
@@ -1835,7 +2715,14 @@ $("secret-trigger").onclick = () => {
   });
 };
 
-const closeSecret = () => { bookBusy = false; clearBookTimers(); setModal($("secret-overlay"), false); };
+const closeSecret = () => {
+  clearTimeout(bookOpenTimer);
+  bookOpenTimer = null;
+  bookBusy = false;
+  pageTurning = false;
+  clearBookTimers();
+  setModal($("secret-overlay"), false);
+};
 $("btn-close-secret").onclick = closeSecret;
 $("secret-backdrop").onclick = closeSecret;
 
@@ -1843,7 +2730,12 @@ $("btn-open-book").onclick = () => {
   if (bookBusy) return;
   bookBusy = true;
   $("btn-open-book").classList.add("is-opening");
-  setTimeout(() => {
+  bookOpenTimer = setTimeout(() => {
+    bookOpenTimer = null;
+    if (!$("secret-overlay").classList.contains("is-open")) {
+      bookBusy = false;
+      return;
+    }
     $("book-closed-view").classList.add("hidden");
     $("book-open-view").classList.remove("hidden");
     renderBookPage(1);
@@ -1885,6 +2777,7 @@ document.addEventListener("keydown", (e) => {
 // Inicio
 reconstruirPlaylist();
 loadTrack(0, false);
+syncGiftboxBadge();
 renderRewards(false);
 fillBookIndex();
 renderCalendar(false);
